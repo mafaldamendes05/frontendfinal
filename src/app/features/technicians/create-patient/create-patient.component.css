@@ -1,0 +1,203 @@
+:host { display: block; width: 100%; }
+
+.page-header { margin-bottom: 1.5rem; }
+.page-title    { font-size: 1.4rem; font-weight: 700; color: var(--color-text); margin: 0; }
+.page-subtitle { font-size: 0.85rem; color: var(--color-text-muted); margin: 3px 0 0; }
+
+/* ── XML IMPORT BANNER ── */
+.xml-import-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  background: #f8faff; border: 1px solid #e0e7ff; border-radius: 12px;
+  padding: 14px 18px; margin-bottom: 16px;
+}
+.xml-import-info { display: flex; align-items: center; gap: 10px; }
+.xml-import-icon  { font-size: 1.3rem; }
+.xml-import-title { font-size: 0.85rem; font-weight: 700; color: #1e3a5f; }
+.xml-import-sub   { font-size: 0.75rem; color: #64748b; margin-top: 2px; }
+.btn-xml-import {
+  display: inline-flex; align-items: center; white-space: nowrap; flex-shrink: 0;
+  background: #1e3a5f; color: white; border: none; border-radius: 8px;
+  padding: 8px 16px; font-size: 0.82rem; font-weight: 600; cursor: pointer;
+  transition: opacity 0.15s;
+}
+.btn-xml-import:hover   { opacity: 0.85; }
+.btn-xml-import.loading { opacity: 0.5; cursor: not-allowed; }
+.xml-import-error {
+  background: #fff1f2; border: 1px solid #fca5a5; color: #be123c;
+  padding: 10px 16px; border-radius: 8px; font-size: 0.82rem; margin-bottom: 14px;
+}
+
+/* ── FORM CARD ── */
+.form-card {
+  background: white;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius, 12px);
+  padding: 36px 40px;
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.section-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-text-muted);
+}
+
+.section-divider {
+  height: 1px;
+  background: var(--color-border);
+  margin: 4px 0;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.form-row.row-3 {
+  grid-template-columns: 1fr 1fr 1fr;
+}
+
+.field { display: flex; flex-direction: column; gap: 5px; }
+.field label { font-size: 0.82rem; font-weight: 600; color: var(--color-text); }
+.req { color: var(--color-accent); }
+
+.field input, .field select {
+  padding: 9px 12px;
+  border: 1.5px solid #e5e7eb;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  color: var(--color-text);
+  background: #fafafa;
+  outline: none;
+  font-family: inherit;
+  transition: border-color 0.15s, background 0.15s;
+}
+.field input:focus, .field select:focus {
+  border-color: var(--color-accent);
+  background: white;
+  box-shadow: 0 0 0 3px rgba(190,24,93,0.08);
+}
+
+.form-error {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #dc2626;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 0.83rem;
+}
+
+.form-actions { display: flex; justify-content: flex-end; padding-top: 6px; }
+
+.btn-submit {
+  background: var(--color-accent);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 24px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+.btn-submit:hover:not(:disabled) { opacity: 0.88; }
+.btn-submit:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* ── SUCCESS CARD ── */
+.success-card {
+  background: white;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius, 12px);
+  padding: 28px 32px;
+  max-width: 580px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.success-top { display: flex; align-items: center; gap: 16px; }
+.success-circle {
+  width: 52px; height: 52px;
+  border-radius: 50%;
+  background: #dcfce7;
+  color: #15803d;
+  font-size: 1.3rem;
+  font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.success-title { font-size: 1rem; font-weight: 700; color: var(--color-text); margin: 0; }
+.success-sub   { font-size: 0.83rem; color: var(--color-text-muted); margin: 3px 0 0; }
+
+/* ── CREDENTIALS ── */
+.credentials-block {
+  background: #f9fafb;
+  border: 1.5px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.cred-header { display: flex; align-items: flex-start; gap: 12px; }
+.cred-icon   { font-size: 1.3rem; }
+.cred-title  { font-size: 0.9rem; font-weight: 700; color: var(--color-text); margin: 0; }
+.cred-warn   { font-size: 0.75rem; color: #92400e; background: #fef3c7; border: 1px solid #fde68a; border-radius: 6px; padding: 6px 10px; margin: 4px 0 0; }
+
+.cred-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid #e5e7eb;
+}
+.cred-row:last-child { border-bottom: none; }
+.cred-label { font-size: 0.78rem; font-weight: 600; color: var(--color-text-muted); }
+.cred-value { font-size: 0.88rem; font-weight: 600; color: var(--color-text); }
+.cred-pwd   { font-family: monospace; letter-spacing: 0.1em; background: #ede9fe; color: #5b21b6; padding: 4px 10px; border-radius: 6px; }
+
+.email-error {
+  background: #fef2f2; border: 1px solid #fecaca;
+  color: #dc2626; border-radius: 8px;
+  padding: 9px 12px; font-size: 0.82rem;
+}
+
+.success-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+.btn-send-email {
+  display: inline-flex; align-items: center; gap: 7px;
+  background: #0f172a; color: white;
+  border: none; border-radius: 8px;
+  padding: 9px 18px; font-size: 0.84rem; font-weight: 700;
+  cursor: pointer; transition: opacity 0.15s;
+}
+.btn-send-email:hover:not(:disabled) { opacity: 0.85; }
+.btn-send-email:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.email-spinner {
+  width: 13px; height: 13px;
+  border: 2px solid rgba(255,255,255,0.35);
+  border-top-color: white; border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  display: inline-block;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.btn-new {
+  background: none;
+  border: 1.5px solid var(--color-accent);
+  color: var(--color-accent);
+  border-radius: 8px;
+  padding: 9px 20px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.btn-new:hover { background: rgba(190,24,93,0.06); }

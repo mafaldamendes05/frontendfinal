@@ -1,0 +1,197 @@
+<div class="page">
+
+  <!-- HEADER -->
+  <div class="page-header">
+    <div>
+      <h2 class="page-title">Relatórios Pendentes</h2>
+      <p class="page-subtitle">Relatórios clínicos enviados por técnicos que aguardam a sua validação</p>
+    </div>
+    @if (!selected) {
+      <span class="count-badge">{{ filtered.length }} pendente(s)</span>
+    }
+  </div>
+
+  @if (loading) {
+    <div class="loading-wrap"><div class="spinner"></div><span>A carregar relatórios...</span></div>
+  }
+
+  @if (!loading && !selected) {
+
+    <!-- ACTION BANNER -->
+    @if (filtered.length > 0) {
+      <div class="action-banner">
+        <div class="action-banner-icon">⚠️</div>
+        <div class="action-banner-text">
+          <strong>{{ filtered.length }} relatório(s) aguardam a sua decisão.</strong>
+          <span>Utilize os botões em cada linha para aprovar, solicitar mais exames ou rejeitar diretamente.</span>
+        </div>
+      </div>
+    }
+
+    <!-- FILTERS -->
+    <div class="filters-bar">
+      <select [(ngModel)]="filterType" (ngModelChange)="applyFilters()">
+        <option value="">Todos os tipos</option>
+        <option value="donor">Dador</option>
+        <option value="receiver">Recetor</option>
+      </select>
+      <select [(ngModel)]="filterStatus" (ngModelChange)="applyFilters()">
+        <option value="">Todos os estados clínicos</option>
+        <option value="stable">Estável</option>
+        <option value="moderate">Moderado</option>
+        <option value="critical">Crítico</option>
+      </select>
+    </div>
+
+    <!-- TABLE -->
+    <div class="card">
+      @if (filtered.length === 0) {
+        <div class="empty-state">
+          <div class="empty-icon">✅</div>
+          <p class="empty-title">Sem relatórios pendentes</p>
+          <p class="empty-sub">Todos os relatórios foram validados.</p>
+        </div>
+      } @else {
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Paciente</th>
+              <th>Órgão</th>
+              <th>Tipo</th>
+              <th>Técnico Responsável</th>
+              <th>Estado Clínico</th>
+              <th>Data</th>
+              <th class="th-actions">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of filtered; track r._id) {
+              <tr class="row-pending">
+                <td class="td-bold">{{ patientName(r) }}</td>
+                <td>{{ organName(r) }}</td>
+                <td><span class="badge" [class]="r.reportType === 'donor' ? 'badge-donor' : 'badge-receiver'">{{ typeLabel(r.reportType) }}</span></td>
+                <td class="td-tech">{{ techName(r) }}</td>
+                <td><span class="badge" [class]="'badge-' + r.clinicalStatus">{{ statusLabel(r.clinicalStatus) }}</span></td>
+                <td class="td-muted">{{ r.createdAt | slice:0:10 }}</td>
+                <td class="td-actions">
+                  <div class="inline-actions">
+                    <button class="ia-btn ia-approve" (click)="validate('validated', r); $event.stopPropagation()" [disabled]="saving" title="Aprovar">✓ Aprovar</button>
+                    <button class="ia-btn ia-exams"  (click)="validate('needsMoreExams', r); $event.stopPropagation()" [disabled]="saving" title="Mais exames">🔬 Exames</button>
+                    <button class="ia-btn ia-reject" (click)="validate('rejected', r); $event.stopPropagation()" [disabled]="saving" title="Rejeitar">✕</button>
+                    <button class="ia-btn ia-view"   (click)="select(r); $event.stopPropagation()" title="Ver detalhes">Ver</button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </div>
+  }
+
+  <!-- DETAIL PANEL -->
+  @if (!loading && selected) {
+    <div class="detail-wrap">
+
+      <!-- DETAIL HEADER -->
+      <div class="detail-top">
+        <button class="btn-back" (click)="close()">← Voltar à lista</button>
+        <div class="detail-actions">
+          <button class="btn-action btn-approve" (click)="validate('validated')" [disabled]="saving">
+            {{ saving ? 'A guardar...' : '✓ Aprovar' }}
+          </button>
+          <button class="btn-action btn-more-exams" (click)="validate('needsMoreExams')" [disabled]="saving">
+            🔬 Mais Exames
+          </button>
+          <button class="btn-action btn-reject" (click)="validate('rejected')" [disabled]="saving">
+            ✕ Rejeitar
+          </button>
+        </div>
+      </div>
+
+      <!-- REPORT INFO STRIP -->
+      <div class="report-strip">
+        <div class="strip-field">
+          <span class="strip-label">Paciente</span>
+          <span class="strip-value">{{ patientName(selected) }}</span>
+        </div>
+        <div class="strip-sep"></div>
+        <div class="strip-field">
+          <span class="strip-label">Tipo</span>
+          <span class="badge" [class]="selected.reportType === 'donor' ? 'badge-donor' : 'badge-receiver'">{{ typeLabel(selected.reportType) }}</span>
+        </div>
+        <div class="strip-sep"></div>
+        <div class="strip-field">
+          <span class="strip-label">Estado Clínico</span>
+          <span class="badge" [class]="'badge-' + selected.clinicalStatus">{{ statusLabel(selected.clinicalStatus) }}</span>
+        </div>
+        <div class="strip-sep"></div>
+        <div class="strip-field">
+          <span class="strip-label">Órgão</span>
+          <span class="strip-value">{{ organName(selected) }}</span>
+        </div>
+        <div class="strip-sep"></div>
+        <div class="strip-field">
+          <span class="strip-label">Técnico</span>
+          <span class="strip-value">{{ techName(selected) }}</span>
+        </div>
+        <div class="strip-sep"></div>
+        <div class="strip-field">
+          <span class="strip-label">Data</span>
+          <span class="strip-value">{{ selected.createdAt | slice:0:10 }}</span>
+        </div>
+      </div>
+
+      <!-- CLINICAL GRID -->
+      <div class="clinical-grid">
+
+        <div class="clinical-card">
+          <h4 class="clinical-title">💓 Sinais Vitais</h4>
+          <div class="clinical-rows">
+            <div class="cr"><span class="cr-label">Pressão Arterial</span><span class="cr-value">{{ val(selected.vitalSigns?.bloodPressure, 'mmHg') }}</span></div>
+            <div class="cr"><span class="cr-label">Freq. Cardíaca</span><span class="cr-value">{{ val(selected.vitalSigns?.heartRate, 'bpm') }}</span></div>
+            <div class="cr"><span class="cr-label">Freq. Respiratória</span><span class="cr-value">{{ val(selected.vitalSigns?.respiratoryRate, 'rpm') }}</span></div>
+            <div class="cr"><span class="cr-label">Temperatura</span><span class="cr-value">{{ val(selected.vitalSigns?.temperature, '°C') }}</span></div>
+            <div class="cr"><span class="cr-label">Peso</span><span class="cr-value">{{ val(selected.vitalSigns?.weight, 'kg') }}</span></div>
+            <div class="cr"><span class="cr-label">Altura</span><span class="cr-value">{{ val(selected.vitalSigns?.height, 'cm') }}</span></div>
+          </div>
+        </div>
+
+        <div class="clinical-card">
+          <h4 class="clinical-title">🔬 Valores Laboratoriais</h4>
+          <div class="clinical-rows">
+            <div class="cr"><span class="cr-label">Creatinina</span><span class="cr-value">{{ val(selected.labValues?.creatinine, 'mg/dL') }}</span></div>
+            <div class="cr"><span class="cr-label">Hemoglobina</span><span class="cr-value">{{ val(selected.labValues?.hemoglobin, 'g/dL') }}</span></div>
+            <div class="cr"><span class="cr-label">Plaquetas</span><span class="cr-value">{{ val(selected.labValues?.platelets, '×10³/µL') }}</span></div>
+            <div class="cr"><span class="cr-label">Leucócitos</span><span class="cr-value">{{ val(selected.labValues?.leucocytes, '×10³/µL') }}</span></div>
+            <div class="cr"><span class="cr-label">Sódio</span><span class="cr-value">{{ val(selected.labValues?.sodium, 'mEq/L') }}</span></div>
+            <div class="cr"><span class="cr-label">Potássio</span><span class="cr-value">{{ val(selected.labValues?.potassium, 'mEq/L') }}</span></div>
+            <div class="cr"><span class="cr-label">ALT</span><span class="cr-value">{{ val(selected.labValues?.alt, 'U/L') }}</span></div>
+            <div class="cr"><span class="cr-label">AST</span><span class="cr-value">{{ val(selected.labValues?.ast, 'U/L') }}</span></div>
+            <div class="cr"><span class="cr-label">Bilirrubina</span><span class="cr-value">{{ val(selected.labValues?.bilirubin, 'mg/dL') }}</span></div>
+          </div>
+        </div>
+
+        <div class="clinical-card">
+          <h4 class="clinical-title">🧪 Serologias</h4>
+          <div class="clinical-rows">
+            <div class="cr"><span class="cr-label">HIV</span><span class="cr-value sero" [class.sero-pos]="selected.serology?.hiv">{{ seroLabel(selected.serology?.hiv) }}</span></div>
+            <div class="cr"><span class="cr-label">Hepatite B</span><span class="cr-value sero" [class.sero-pos]="selected.serology?.hepatitisB">{{ seroLabel(selected.serology?.hepatitisB) }}</span></div>
+            <div class="cr"><span class="cr-label">Hepatite C</span><span class="cr-value sero" [class.sero-pos]="selected.serology?.hepatitisC">{{ seroLabel(selected.serology?.hepatitisC) }}</span></div>
+            <div class="cr"><span class="cr-label">CMV</span><span class="cr-value sero" [class.sero-pos]="selected.serology?.cmv">{{ seroLabel(selected.serology?.cmv) }}</span></div>
+            <div class="cr"><span class="cr-label">EBV</span><span class="cr-value sero" [class.sero-pos]="selected.serology?.ebv">{{ seroLabel(selected.serology?.ebv) }}</span></div>
+            <div class="cr"><span class="cr-label">Toxoplasmose</span><span class="cr-value sero" [class.sero-pos]="selected.serology?.toxoplasmosis">{{ seroLabel(selected.serology?.toxoplasmosis) }}</span></div>
+          </div>
+        </div>
+
+        @if (selected.notes) {
+          <div class="clinical-card notes-card">
+            <h4 class="clinical-title">📝 Notas Clínicas</h4>
+            <p class="notes-text">{{ selected.notes }}</p>
+          </div>
+        }
+
+      </div>
+    </div>
+  }
+</div>

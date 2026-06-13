@@ -1,0 +1,158 @@
+<div class="page">
+
+  <div class="page-header">
+    <div>
+      <h2 class="page-title">Painel Principal</h2>
+      <p class="page-subtitle">Visão geral do sistema de transplantação</p>
+    </div>
+    <span class="today-label">{{ today }}</span>
+  </div>
+
+  @if (loading) {
+    <div class="loading-wrap"><div class="spinner"></div><span>A carregar dados...</span></div>
+  }
+
+  @if (!loading) {
+
+    <!-- STATS -->
+    <div class="stats-grid">
+      <div class="stat-card stat-accent" (click)="router.navigate(['/pending-reports'])">
+        <div class="stat-icon-wrap accent-bg">📋</div>
+        <div class="stat-body">
+          <div class="stat-value">{{ stats.pendingReports }}</div>
+          <div class="stat-name">Relatórios Pendentes</div>
+          <div class="stat-hint">À espera de validação</div>
+        </div>
+        <div class="stat-arrow">→</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon-wrap blue-bg">⏳</div>
+        <div class="stat-body">
+          <div class="stat-value">{{ stats.waitingReceivers }}</div>
+          <div class="stat-name">Recetores em Espera</div>
+          <div class="stat-hint">Necessitam compatibilidade</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon-wrap green-bg">🫀</div>
+        <div class="stat-body">
+          <div class="stat-value">{{ stats.activeDonors }}</div>
+          <div class="stat-name">Dadores Ativos</div>
+          <div class="stat-hint">Disponíveis</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon-wrap purple-bg">🏥</div>
+        <div class="stat-body">
+          <div class="stat-value">{{ stats.scheduledTransplants }}</div>
+          <div class="stat-name">Cirurgias Agendadas</div>
+          <div class="stat-hint">Próximos transplantes</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CALENDAR -->
+    <div class="calendar-card">
+
+      <div class="cal-title-bar">
+        <div>
+          <h3 class="cal-section-title">Cirurgias Agendadas</h3>
+          <p class="cal-section-sub">Calendário de transplantes agendados</p>
+        </div>
+      </div>
+
+      <div class="cal-header">
+        <div class="cal-nav">
+          <button class="cal-nav-btn" (click)="prevMonth()">&#8249;</button>
+          <span class="cal-month-title">{{ calendarTitle }}</span>
+          <button class="cal-nav-btn" (click)="nextMonth()">&#8250;</button>
+        </div>
+        <div class="cal-legend">
+          <span class="legend-dot"></span><span class="legend-label">Cirurgia agendada</span>
+        </div>
+        <button class="btn-outline btn-sm" (click)="router.navigate(['/transplants'])">Ver todos</button>
+      </div>
+
+      <table class="cal-grid">
+        <thead>
+          <tr>
+            <th>Seg</th><th>Ter</th><th>Qua</th>
+            <th>Qui</th><th>Sex</th><th>Sáb</th><th>Dom</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (week of calendarWeeks; track $index) {
+            <tr>
+              @for (day of week; track $index) {
+                <td>
+                  <div class="cal-day"
+                    [class.empty]="!day"
+                    [class.today]="isToday(day)"
+                    [class.selected]="isSelected(day)"
+                    [class.has-tx]="dayTransplants(day).length > 0"
+                    (click)="selectDay(day)">
+                    @if (day) {
+                      <div class="day-num">{{ day.getDate() }}</div>
+                      @if (dayTransplants(day).length > 0) {
+                        <div class="day-dots">
+                          @for (t of dayTransplants(day).slice(0, 4); track t._id) {
+                            <span class="dot"></span>
+                          }
+                          @if (dayTransplants(day).length > 4) {
+                            <span class="dot-more">+{{ dayTransplants(day).length - 4 }}</span>
+                          }
+                        </div>
+                      }
+                    }
+                  </div>
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+
+      <!-- SELECTED DAY DETAIL -->
+      @if (selectedDay) {
+        <div class="cal-detail">
+          <div class="cal-detail-header">
+            <span class="cal-detail-title">{{ selectedDateLabel() }}</span>
+            <span class="cal-detail-count">
+              {{ selectedTransplants.length }}
+              {{ selectedTransplants.length === 1 ? 'cirurgia' : 'cirurgias' }}
+            </span>
+          </div>
+
+          @if (selectedTransplants.length === 0) {
+            <p class="cal-detail-empty">Sem cirurgias agendadas para este dia.</p>
+          } @else {
+            <div class="transplant-list">
+              @for (t of selectedTransplants; track t._id) {
+                <div class="transplant-row">
+                  <span class="transplant-organ">{{ organName(t.organ) }}</span>
+                  <div class="transplant-parties">
+                    <div class="transplant-names">
+                      <strong>Recetor:</strong> {{ patientName(t.receiver?.patient) }}
+                      &nbsp;·&nbsp;
+                      <strong>Dador:</strong> {{ patientName(t.donor?.patient) }}
+                    </div>
+                    @if (transplantTime(t)) {
+                      <div class="transplant-time">⏰ {{ transplantTime(t) }}</div>
+                    }
+                  </div>
+                  <span class="badge badge-scheduled">Agendado</span>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+
+      @if (!selectedDay) {
+        <div class="cal-hint">Clique num dia para ver os detalhes das cirurgias agendadas.</div>
+      }
+
+    </div>
+
+  }
+</div>

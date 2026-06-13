@@ -1,0 +1,540 @@
+<div class="auth-layout">
+
+  <!-- LEFT SIDE -->
+  <section class="showcase-panel">
+
+    <div class="showcase-wrapper">
+
+      <!-- BRAND -->
+      <div class="brand-row">
+
+        <div class="brand-logo">
+          ♥
+        </div>
+
+        <div>
+          <h1 class="brand-title">
+            TransplantMatch
+          </h1>
+
+          <p class="brand-subtitle">
+            Sistema Inteligente de Gestão
+            de Compatibilidade de Transplantes
+          </p>
+        </div>
+
+      </div>
+
+      <!-- CAROUSEL -->
+      <div class="carousel-container">
+
+        @if (currentSlide === 0) {
+          <div class="carousel-slide">
+
+            <span class="hero-badge">
+              Plataforma Hospitalar Inteligente
+            </span>
+
+            <div class="hero-content">
+              <h2>
+                Coordenação clínica
+                moderna para
+                transplantes
+              </h2>
+
+              <p class="hero-description">
+                Médicos e técnicos colaboram num sistema
+                centralizado para otimizar validações,
+                relatórios clínicos e compatibilidades.
+              </p>
+            </div>
+
+            <div class="stats-grid">
+              <div class="mini-stat-card">
+                <span class="mini-number">142</span>
+                <span class="mini-label">Pacientes ativos</span>
+              </div>
+              <div class="mini-stat-card">
+                <span class="mini-number">38</span>
+                <span class="mini-label">Relatórios pendentes</span>
+              </div>
+              <div class="mini-stat-card">
+                <span class="mini-number">24</span>
+                <span class="mini-label">Compatibilidades elevadas</span>
+              </div>
+            </div>
+
+            <div class="medical-card">
+              <div class="medical-card-top">
+                <div>
+                  <span class="section-label">Compatibilidade Clínica</span>
+                  <h3>Kidney Transplant</h3>
+                </div>
+                <span class="status-badge">Eligible</span>
+              </div>
+
+              <div class="compatibility-content">
+                <div class="person-card">
+                  <span class="person-type">Dador</span>
+                  <strong>Blood Group A+</strong>
+                  <small>HLA Compatible</small>
+                </div>
+                <div class="match-center">
+                  <div class="heart-circle">♥</div>
+                  <span class="match-score">96%</span>
+                  <small>Match Score</small>
+                </div>
+                <div class="person-card">
+                  <span class="person-type">Recetor</span>
+                  <strong>Blood Group A+</strong>
+                  <small>Priority: High</small>
+                </div>
+              </div>
+
+              <div class="medical-details">
+                <div class="detail-box">
+                  <span class="detail-title">Organ</span>
+                  <strong>Kidney</strong>
+                </div>
+                <div class="detail-box">
+                  <span class="detail-title">Status</span>
+                  <strong>Stable</strong>
+                </div>
+                <div class="detail-box">
+                  <span class="detail-title">Serology</span>
+                  <strong>Valid</strong>
+                </div>
+                <div class="detail-box">
+                  <span class="detail-title">Validation</span>
+                  <strong>Approved</strong>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        }
+
+        @if (currentSlide === 1) {
+          <div class="carousel-slide">
+
+            <span class="hero-badge">
+              Workflow Hospitalar
+            </span>
+
+            <h2>
+              Todo o processo
+              clínico num
+              único sistema
+            </h2>
+
+            <p class="hero-description">
+              O técnico insere exames, o médico
+              valida elegibilidade e o sistema
+              gere compatibilidades automaticamente.
+            </p>
+
+            <div class="workflow-container">
+              <div class="workflow-step">
+                <div class="step-icon">🧪</div>
+                <h4>Técnico</h4>
+                <p>Cria relatório clínico</p>
+              </div>
+              <div class="workflow-line"></div>
+              <div class="workflow-step">
+                <div class="step-icon">🩺</div>
+                <h4>Médico</h4>
+                <p>Valida elegibilidade</p>
+              </div>
+              <div class="workflow-line"></div>
+              <div class="workflow-step">
+                <div class="step-icon">❤️</div>
+                <h4>Sistema</h4>
+                <p>Compatibilidades</p>
+              </div>
+              <div class="workflow-line"></div>
+              <div class="workflow-step">
+                <div class="step-icon">🏥</div>
+                <h4>Hospital</h4>
+                <p>Transplante</p>
+              </div>
+            </div>
+
+          </div>
+        }
+
+        @if (currentSlide === 2) {
+          <div class="carousel-slide">
+
+            <span class="hero-badge">
+              Segurança Clínica
+            </span>
+
+            <h2>
+              Dados protegidos
+              e histórico
+              clínico seguro
+            </h2>
+
+            <p class="hero-description">
+              Sistema desenhado para ambientes
+              hospitalares com proteção de dados,
+              auditoria clínica e conformidade RGPD.
+            </p>
+
+            <div class="security-grid">
+              <div class="security-card">
+                🔒
+                <h4>Dados protegidos</h4>
+              </div>
+              <div class="security-card">
+                📋
+                <h4>Histórico clínico</h4>
+              </div>
+              <div class="security-card">
+                🏥
+                <h4>RGPD compliant</h4>
+              </div>
+              <div class="security-card">
+                🩺
+                <h4>Monitorização</h4>
+              </div>
+            </div>
+
+          </div>
+        }
+
+        <!-- NAVIGATION -->
+        <div class="carousel-nav">
+          <button class="carousel-arrow" (click)="previousSlide()">←</button>
+          <div class="carousel-dots">
+            <span class="dot" [class.active]="currentSlide === 0" (click)="goToSlide(0)"></span>
+            <span class="dot" [class.active]="currentSlide === 1" (click)="goToSlide(1)"></span>
+            <span class="dot" [class.active]="currentSlide === 2" (click)="goToSlide(2)"></span>
+          </div>
+          <button class="carousel-arrow" (click)="nextSlide()">→</button>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- RIGHT SIDE -->
+  <section class="login-panel">
+
+    <div class="login-container">
+
+      <div class="login-header">
+        <div class="login-logo">♥</div>
+        <h2>Criar Conta</h2>
+        <p>Registo de utilizador no sistema TransplantMatch</p>
+      </div>
+
+      <!-- IMPORT XML BANNER -->
+      <div class="xml-import-bar">
+        <div class="xml-import-info">
+          <span class="xml-import-icon">📂</span>
+          <div>
+            <div class="xml-import-title">Importar dados de outro sistema</div>
+            <div class="xml-import-sub">Carregue um ficheiro XML de paciente (patient.xsd) para pré-preencher o formulário</div>
+          </div>
+        </div>
+        <label class="btn-xml-import" [class.loading]="xmlImportLoading">
+          <input type="file" accept=".xml" hidden (change)="importPatientXml($event)" [disabled]="xmlImportLoading">
+          {{ xmlImportLoading ? 'A validar...' : 'Importar XML' }}
+        </label>
+      </div>
+      @if (xmlImportError) {
+        <div class="xml-import-error">{{ xmlImportError }}</div>
+      }
+
+      <div class="login-card">
+
+        <form (ngSubmit)="submit()" #formRef="ngForm" novalidate>
+
+          <div class="fields-grid">
+
+            <!-- Nome | Email -->
+            <div class="field">
+              <label>Nome</label>
+              <input
+                type="text"
+                name="name"
+                [(ngModel)]="form.name"
+                required
+                minlength="3"
+                #nameField="ngModel"
+                placeholder="Nome completo"
+              />
+              @if (nameField.invalid && nameField.touched) {
+                @if (nameField.errors?.['required']) {
+                  <span class="field-error">Nome é obrigatório</span>
+                } @else if (nameField.errors?.['minlength']) {
+                  <span class="field-error">Mínimo 3 caracteres</span>
+                }
+              }
+            </div>
+
+            <div class="field">
+              <label>Email</label>
+              <input
+                type="email"
+                name="email"
+                [(ngModel)]="form.email"
+                required
+                email
+                #emailField="ngModel"
+                placeholder="nome@hospital.pt"
+              />
+              @if (emailField.invalid && emailField.touched) {
+                @if (emailField.errors?.['required']) {
+                  <span class="field-error">Email é obrigatório</span>
+                } @else if (emailField.errors?.['email']) {
+                  <span class="field-error">Email inválido</span>
+                }
+              }
+            </div>
+
+            <!-- Password | Telefone -->
+            <div class="field">
+              <label>Password</label>
+              <input
+                type="password"
+                name="password"
+                [(ngModel)]="form.password"
+                required
+                minlength="8"
+                #passwordField="ngModel"
+                placeholder="••••••••"
+              />
+              @if (passwordField.invalid && passwordField.touched) {
+                @if (passwordField.errors?.['required']) {
+                  <span class="field-error">Password é obrigatória</span>
+                } @else if (passwordField.errors?.['minlength']) {
+                  <span class="field-error">Mínimo 8 caracteres</span>
+                }
+              }
+            </div>
+
+            <div class="field">
+              <label>Telefone</label>
+              <input
+                type="text"
+                name="phone"
+                [(ngModel)]="form.phone"
+                required
+                pattern="[923][0-9]{8}"
+                maxlength="9"
+                #phoneField="ngModel"
+                placeholder="912345678"
+              />
+              @if (phoneField.invalid && phoneField.touched) {
+                @if (phoneField.errors?.['required']) {
+                  <span class="field-error">Telefone é obrigatório</span>
+                } @else if (phoneField.errors?.['pattern']) {
+                  <span class="field-error">9 dígitos, começa por 9, 2 ou 3</span>
+                }
+              }
+            </div>
+
+            <!-- Sexo | Data de nascimento -->
+            <div class="field">
+              <label>Sexo</label>
+              <select name="sex" [(ngModel)]="form.sex" required #sexField="ngModel">
+                <option value="">Selecionar...</option>
+                <option value="male">Masculino</option>
+                <option value="female">Feminino</option>
+                <option value="other">Outro</option>
+              </select>
+              @if (sexField.invalid && sexField.touched) {
+                <span class="field-error">Selecione o sexo</span>
+              }
+            </div>
+
+            <div class="field">
+              <label>Data de nascimento</label>
+              <input
+                type="date"
+                name="birthDate"
+                [(ngModel)]="form.birthDate"
+                required
+                [max]="maxBirthDate"
+                #birthField="ngModel"
+              />
+              @if (birthField.invalid && birthField.touched) {
+                @if (birthField.errors?.['required']) {
+                  <span class="field-error">Data de nascimento é obrigatória</span>
+                } @else {
+                  <span class="field-error">Data inválida (não pode ser hoje ou futura)</span>
+                }
+              }
+            </div>
+
+            <!-- Tipo — linha inteira -->
+            <div class="field field-full">
+              <label>Tipo de utilizador</label>
+              <select name="type" [(ngModel)]="form.type" required #typeField="ngModel">
+                <option value="">Selecionar...</option>
+                <option value="patient">Paciente</option>
+                <option value="doctor">Médico</option>
+                <option value="technician">Técnico</option>
+              </select>
+              @if (typeField.invalid && typeField.touched) {
+                <span class="field-error">Selecione o tipo de utilizador</span>
+              }
+            </div>
+
+            <!-- ===== CAMPOS PACIENTE ===== -->
+            @if (form.type === 'patient') {
+              <div class="field field-full type-fields">
+                <div class="type-header">
+                  <span class="type-icon">🏥</span>
+                  <span>Dados Clínicos do Paciente</span>
+                </div>
+              </div>
+
+              <div class="field">
+                <label>Número de Processo</label>
+                <input type="number" name="processNumber" [(ngModel)]="form.processNumber"
+                  required min="1" #procField="ngModel" placeholder="ex: 1234" />
+                @if (procField.invalid && procField.touched) {
+                  <span class="field-error">Número de processo é obrigatório</span>
+                }
+              </div>
+
+              <div class="field">
+                <label>Grupo Sanguíneo</label>
+                <select name="bloodGroup" [(ngModel)]="form.bloodGroup" required #bgField="ngModel">
+                  <option value="">Selecionar...</option>
+                  <option value="A">A</option>
+                  <option value="B">B</option>
+                  <option value="AB">AB</option>
+                  <option value="O">O</option>
+                </select>
+                @if (bgField.invalid && bgField.touched) {
+                  <span class="field-error">Selecione o grupo sanguíneo</span>
+                }
+              </div>
+
+              <div class="field field-full">
+                <label>Fator Rh</label>
+                <select name="rhFactor" [(ngModel)]="form.rhFactor" required #rhField="ngModel">
+                  <option value="">Selecionar...</option>
+                  <option value="positive">Positivo (+)</option>
+                  <option value="negative">Negativo (−)</option>
+                </select>
+                @if (rhField.invalid && rhField.touched) {
+                  <span class="field-error">Selecione o fator Rh</span>
+                }
+              </div>
+            }
+
+            <!-- ===== CAMPOS TÉCNICO ===== -->
+            @if (form.type === 'technician') {
+              <div class="field field-full type-fields">
+                <div class="type-header">
+                  <span class="type-icon">🧪</span>
+                  <span>Dados do Técnico</span>
+                </div>
+              </div>
+
+              <div class="field field-full">
+                <label>Número de funcionário</label>
+                <input
+                  type="number"
+                  name="employeeNumber"
+                  [(ngModel)]="form.employeeNumber"
+                  required
+                  min="1"
+                  #empField="ngModel"
+                  placeholder="ex: 1001"
+                />
+                @if (empField.invalid && empField.touched) {
+                  <span class="field-error">Número de funcionário é obrigatório</span>
+                }
+              </div>
+            }
+
+            <!-- ===== CAMPOS MÉDICO ===== -->
+            @if (form.type === 'doctor') {
+              <div class="field field-full type-fields">
+                <div class="type-header">
+                  <span class="type-icon">🩺</span>
+                  <span>Dados do Médico</span>
+                </div>
+              </div>
+
+              <div class="field">
+                <label>Número da Ordem</label>
+                <input
+                  type="number"
+                  name="orderNumber"
+                  [(ngModel)]="form.orderNumber"
+                  required
+                  min="1"
+                  #orderField="ngModel"
+                  placeholder="ex: 54321"
+                />
+                @if (orderField.invalid && orderField.touched) {
+                  <span class="field-error">Número da Ordem é obrigatório</span>
+                }
+              </div>
+
+              <div class="field">
+                <label>Especialidade médica</label>
+                <select name="specialty" [(ngModel)]="form.specialty" required #specField="ngModel">
+                  <option value="">Selecionar...</option>
+                  <option value="Cardiologia">Cardiologia</option>
+                  <option value="Cirurgia Geral">Cirurgia Geral</option>
+                  <option value="Medicina Interna">Medicina Interna</option>
+                  <option value="Nefrologia">Nefrologia</option>
+                  <option value="Neurologia">Neurologia</option>
+                  <option value="Oncologia">Oncologia</option>
+                  <option value="Ortopedia">Ortopedia</option>
+                  <option value="Pediatria">Pediatria</option>
+                  <option value="Pneumologia">Pneumologia</option>
+                  <option value="Transplantação">Transplantação</option>
+                  <option value="Urologia">Urologia</option>
+                  <option value="Outra">Outra</option>
+                </select>
+                @if (specField.invalid && specField.touched) {
+                  <span class="field-error">Selecione a especialidade</span>
+                }
+              </div>
+            }
+
+
+          </div>
+
+          @if (error) {
+            <div class="error">{{ error }}</div>
+          }
+
+          @if (success) {
+            <div class="success">{{ success }}</div>
+          }
+
+          <button
+            type="submit"
+            class="primary login-btn"
+            [disabled]="loading || formRef.invalid"
+          >
+            {{ loading ? 'A criar conta...' : 'Criar conta' }}
+          </button>
+
+        </form>
+
+        <div class="register-row">
+          <span>Já tem conta?</span>
+          <a routerLink="/login">Entrar</a>
+        </div>
+
+      </div>
+
+      <p class="security-text">🔒 Ligação segura · RGPD</p>
+
+    </div>
+
+  </section>
+
+</div>

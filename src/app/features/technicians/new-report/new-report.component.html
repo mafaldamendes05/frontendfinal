@@ -1,0 +1,319 @@
+<div class="page-header">
+  <div>
+    <h2>{{ editMode ? 'Editar Relatório' : 'Novo Relatório' }}</h2>
+    <p class="subtitle">{{ editMode ? 'Altere os dados clínicos e guarde' : 'Preencha os dados clínicos do paciente' }}</p>
+  </div>
+</div>
+
+@if (loading) {
+  <p class="loading">A carregar...</p>
+}
+
+@if (submitSuccess) {
+  <div class="success-banner">✅ Relatório criado com sucesso! A redirecionar...</div>
+}
+
+@if (!loading && !submitSuccess) {
+
+  <!-- XML IMPORT BANNER -->
+  <div class="xml-import-bar">
+    <div class="xml-import-info">
+      <span class="xml-import-icon">📂</span>
+      <div>
+        <div class="xml-import-title">Importar relatório de outro sistema</div>
+        <div class="xml-import-sub">Carregue um ficheiro XML (report.xsd) para pré-preencher os dados clínicos</div>
+      </div>
+    </div>
+    <label class="btn-xml-import" [class.loading]="xmlImportLoading">
+      <input type="file" accept=".xml" hidden (change)="importReportXml($event)" [disabled]="xmlImportLoading">
+      {{ xmlImportLoading ? 'A validar...' : 'Importar XML' }}
+    </label>
+  </div>
+  @if (xmlImportError) {
+    <div class="xml-import-error">{{ xmlImportError }}</div>
+  }
+  @if (xmlImportSuccess) {
+    <div class="xml-import-success">✓ Dados importados com sucesso. Reveja e selecione o paciente antes de guardar.</div>
+  }
+
+  <form class="report-form" (ngSubmit)="submit()" #f="ngForm">
+
+    <!-- DADOS GERAIS -->
+    <div class="form-section">
+      <div class="section-header">
+        <span class="section-icon">📋</span>
+        <div>
+          <h3>Dados Gerais</h3>
+          <p>Identificação do paciente e tipo de relatório</p>
+        </div>
+      </div>
+      <div class="fields-grid">
+
+        <div class="field-group patient-search-group">
+          <label>Paciente *</label>
+
+          <!-- campo oculto que guarda o ID para validação do formulário -->
+          <input type="hidden" [(ngModel)]="form.patient" name="patient" required />
+
+          <div class="patient-search-wrap">
+            <div class="patient-input-row">
+              <input
+                type="text"
+                class="patient-search-input"
+                [class.has-value]="form.patient"
+                [(ngModel)]="patientSearch"
+                name="patientSearch"
+                placeholder="Pesquisar paciente..."
+                (focus)="showPatientDropdown = true"
+                (input)="showPatientDropdown = true; form.patient = ''"
+                (blur)="hideDropdownDelayed()"
+                autocomplete="off"
+              />
+              @if (form.patient) {
+                <button type="button" class="patient-clear-btn" (click)="clearPatient()" title="Limpar">✕</button>
+              }
+            </div>
+
+            @if (showPatientDropdown) {
+              <div class="patient-dropdown">
+                @if (filteredPatients.length === 0) {
+                  <div class="patient-option patient-empty">Nenhum paciente encontrado</div>
+                }
+                @for (p of filteredPatients; track p._id) {
+                  <div
+                    class="patient-option"
+                    [class.selected]="form.patient === p._id"
+                    (mousedown)="selectPatient(p)"
+                  >
+                    <span class="patient-opt-name">{{ getPatientName(p) }}</span>
+                    <span class="patient-opt-meta">Proc. {{ p.processNumber }} · {{ p.bloodGroup }}{{ rhLabel(p.rhFactor) }}</span>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label>Tipo de relatório *</label>
+          <select [(ngModel)]="form.reportType" name="reportType" required>
+            <option value="donor">Dador</option>
+            <option value="receiver">Recetor</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label>Estado clínico *</label>
+          <select [(ngModel)]="form.clinicalStatus" name="clinicalStatus" required>
+            <option value="stable">Estável</option>
+            <option value="moderate">Moderado</option>
+            <option value="critical">Crítico</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label>Órgão</label>
+          <select [(ngModel)]="form.organ" name="organ">
+            <option value="">Nenhum / não aplicável</option>
+            @for (o of organs; track o._id) {
+              <option [value]="o._id">{{ o.name ?? o.type }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="field-group field-full">
+          <label>Notas clínicas</label>
+          <textarea [(ngModel)]="form.notes" name="notes" rows="3" placeholder="Observações adicionais..."></textarea>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- SINAIS VITAIS -->
+    <div class="form-section">
+      <div class="section-header">
+        <span class="section-icon">💓</span>
+        <div>
+          <h3>Sinais Vitais</h3>
+          <p>Medições fisiológicas do paciente</p>
+        </div>
+      </div>
+      <div class="fields-grid">
+
+        <div class="field-group bp-group">
+          <label>Pressão Arterial (mmHg)</label>
+          <div class="bp-inputs">
+            <input type="number" [(ngModel)]="form.bloodPressureSystolic" name="bpSys" placeholder="Sistólica" min="0" />
+            <span class="bp-sep">/</span>
+            <input type="number" [(ngModel)]="form.bloodPressureDiastolic" name="bpDia" placeholder="Diastólica" min="0" />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label>Freq. Cardíaca (bpm)</label>
+          <input type="number" [(ngModel)]="form.heartRate" name="heartRate" placeholder="Ex: 72" min="0" />
+        </div>
+
+        <div class="field-group">
+          <label>Freq. Respiratória (rpm)</label>
+          <input type="number" [(ngModel)]="form.respiratoryRate" name="respiratoryRate" placeholder="Ex: 16" min="0" />
+        </div>
+
+        <div class="field-group">
+          <label>Temperatura (°C)</label>
+          <input type="number" step="0.1" [(ngModel)]="form.temperature" name="temperature" placeholder="Ex: 36.6" min="30" max="45" />
+        </div>
+
+        <div class="field-group">
+          <label>Peso (kg)</label>
+          <input type="number" step="0.1" [(ngModel)]="form.weight" name="weight" placeholder="Ex: 70.5" min="0" />
+        </div>
+
+        <div class="field-group">
+          <label>Altura (cm)</label>
+          <input type="number" [(ngModel)]="form.height" name="height" placeholder="Ex: 170" min="0" />
+        </div>
+
+      </div>
+    </div>
+
+    <!-- VALORES LABORATORIAIS -->
+    <div class="form-section">
+      <div class="section-header">
+        <span class="section-icon">🔬</span>
+        <div>
+          <h3>Valores Laboratoriais</h3>
+          <p>Resultados de análises clínicas</p>
+        </div>
+      </div>
+      <div class="fields-grid">
+
+        <div class="field-group field-full">
+          <label>HLA (tipagem)</label>
+          <input type="text" [(ngModel)]="form.hla" name="hla" placeholder="Ex: A1-B8-DR3" />
+          <small class="field-hint">Separar alelos com hífen. Usado no cálculo de compatibilidade.</small>
+        </div>
+
+        <div class="field-group">
+          <label>Creatinina (mg/dL)</label>
+          <input type="number" step="0.01" [(ngModel)]="form.creatinine" name="creatinine" placeholder="Ex: 1.0" min="0" />
+        </div>
+
+        <div class="field-group">
+          <label>GFR — Taxa de Filtração Glomerular (mL/min)</label>
+          <input type="number" [(ngModel)]="form.glomerularFiltrationRate" name="gfr" placeholder="Ex: 90" min="0" />
+        </div>
+
+        <div class="field-group">
+          <label>Hemoglobina (g/dL)</label>
+          <input type="number" step="0.1" [(ngModel)]="form.hemoglobin" name="hemoglobin" placeholder="Ex: 13.5" min="0" />
+        </div>
+
+        <div class="field-group">
+          <label>Plaquetas (×10³/µL)</label>
+          <input type="number" [(ngModel)]="form.platelets" name="platelets" placeholder="Ex: 250" min="0" />
+        </div>
+
+        <div class="field-group">
+          <label>Leucócitos (×10³/µL)</label>
+          <input type="number" step="0.1" [(ngModel)]="form.leucocytes" name="leucocytes" placeholder="Ex: 7.5" min="0" />
+        </div>
+
+        <div class="field-group">
+          <label>Sódio (mEq/L)</label>
+          <input type="number" [(ngModel)]="form.sodium" name="sodium" placeholder="Ex: 140" min="0" />
+        </div>
+
+        <div class="field-group">
+          <label>Potássio (mEq/L)</label>
+          <input type="number" step="0.1" [(ngModel)]="form.potassium" name="potassium" placeholder="Ex: 4.0" min="0" />
+        </div>
+
+        <div class="field-group">
+          <label>ALT (U/L)</label>
+          <input type="number" [(ngModel)]="form.alt" name="alt" placeholder="Ex: 35" min="0" />
+        </div>
+
+        <div class="field-group">
+          <label>AST (U/L)</label>
+          <input type="number" [(ngModel)]="form.ast" name="ast" placeholder="Ex: 28" min="0" />
+        </div>
+
+        <div class="field-group">
+          <label>Bilirrubina (mg/dL)</label>
+          <input type="number" step="0.01" [(ngModel)]="form.bilirubin" name="bilirubin" placeholder="Ex: 0.8" min="0" />
+        </div>
+
+      </div>
+    </div>
+
+    <!-- SEROLOGIAS -->
+    <div class="form-section">
+      <div class="section-header">
+        <span class="section-icon">🧪</span>
+        <div>
+          <h3>Serologias</h3>
+          <p>Resultados de testes serológicos (negativo por defeito)</p>
+        </div>
+      </div>
+      <div class="serology-grid">
+
+        <label class="toggle-label">
+          <input type="checkbox" [(ngModel)]="form.hiv" name="hiv" />
+          <span class="toggle-track"><span class="toggle-thumb"></span></span>
+          <span class="toggle-text">HIV</span>
+          <span class="toggle-status" [class.pos]="form.hiv">{{ form.hiv ? 'Positivo' : 'Negativo' }}</span>
+        </label>
+
+        <label class="toggle-label">
+          <input type="checkbox" [(ngModel)]="form.hepatitisB" name="hepatitisB" />
+          <span class="toggle-track"><span class="toggle-thumb"></span></span>
+          <span class="toggle-text">Hepatite B</span>
+          <span class="toggle-status" [class.pos]="form.hepatitisB">{{ form.hepatitisB ? 'Positivo' : 'Negativo' }}</span>
+        </label>
+
+        <label class="toggle-label">
+          <input type="checkbox" [(ngModel)]="form.hepatitisC" name="hepatitisC" />
+          <span class="toggle-track"><span class="toggle-thumb"></span></span>
+          <span class="toggle-text">Hepatite C</span>
+          <span class="toggle-status" [class.pos]="form.hepatitisC">{{ form.hepatitisC ? 'Positivo' : 'Negativo' }}</span>
+        </label>
+
+        <label class="toggle-label">
+          <input type="checkbox" [(ngModel)]="form.cmv" name="cmv" />
+          <span class="toggle-track"><span class="toggle-thumb"></span></span>
+          <span class="toggle-text">CMV</span>
+          <span class="toggle-status" [class.pos]="form.cmv">{{ form.cmv ? 'Positivo' : 'Negativo' }}</span>
+        </label>
+
+        <label class="toggle-label">
+          <input type="checkbox" [(ngModel)]="form.ebv" name="ebv" />
+          <span class="toggle-track"><span class="toggle-thumb"></span></span>
+          <span class="toggle-text">EBV</span>
+          <span class="toggle-status" [class.pos]="form.ebv">{{ form.ebv ? 'Positivo' : 'Negativo' }}</span>
+        </label>
+
+        <label class="toggle-label">
+          <input type="checkbox" [(ngModel)]="form.toxoplasmosis" name="toxoplasmosis" />
+          <span class="toggle-track"><span class="toggle-thumb"></span></span>
+          <span class="toggle-text">Toxoplasmose</span>
+          <span class="toggle-status" [class.pos]="form.toxoplasmosis">{{ form.toxoplasmosis ? 'Positivo' : 'Negativo' }}</span>
+        </label>
+
+      </div>
+    </div>
+
+    @if (submitError) {
+      <div class="error-banner">{{ submitError }}</div>
+    }
+
+    <!-- ACTIONS -->
+    <div class="form-actions">
+      <button type="button" class="btn-cancel" (click)="cancel()">Cancelar</button>
+      <button type="submit" class="btn-submit" [disabled]="submitting || f.invalid">
+        {{ submitting ? 'A guardar...' : (editMode ? 'Guardar Alterações' : 'Criar Relatório') }}
+      </button>
+    </div>
+
+  </form>
+}

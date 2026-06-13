@@ -1,0 +1,152 @@
+<div class="page">
+
+  <div class="page-header">
+    <div>
+      <h2 class="page-title">Criar Paciente</h2>
+      <p class="page-subtitle">Registe um novo paciente no sistema. As credenciais de acesso serão geradas automaticamente.</p>
+    </div>
+  </div>
+
+  @if (step === 'form') {
+
+    <!-- XML IMPORT BANNER -->
+    <div class="xml-import-bar">
+      <div class="xml-import-info">
+        <span class="xml-import-icon">📂</span>
+        <div>
+          <div class="xml-import-title">Importar dados de outro sistema</div>
+          <div class="xml-import-sub">Carregue um ficheiro XML de paciente (patient.xsd) para pré-preencher o formulário</div>
+        </div>
+      </div>
+      <label class="btn-xml-import" [class.loading]="xmlImportLoading">
+        <input type="file" accept=".xml" hidden (change)="importPatientXml($event)" [disabled]="xmlImportLoading">
+        {{ xmlImportLoading ? 'A validar...' : 'Importar XML' }}
+      </label>
+    </div>
+    @if (xmlImportError) {
+      <div class="xml-import-error">{{ xmlImportError }}</div>
+    }
+
+    <div class="form-card">
+
+      <div class="section-label">Dados pessoais</div>
+      <div class="form-row row-3">
+        <div class="field">
+          <label>Nome completo <span class="req">*</span></label>
+          <input [(ngModel)]="form.name" name="name" type="text" placeholder="Ex: João Silva" />
+        </div>
+        <div class="field">
+          <label>Email <span class="req">*</span></label>
+          <input [(ngModel)]="form.email" name="email" type="email" placeholder="paciente@email.com" />
+        </div>
+        <div class="field">
+          <label>Telefone</label>
+          <input [(ngModel)]="form.phone" name="phone" type="tel" placeholder="Ex: 912345678" />
+        </div>
+      </div>
+      <div class="form-row row-3">
+        <div class="field">
+          <label>Sexo</label>
+          <select [(ngModel)]="form.sex" name="sex">
+            <option value="">Selecionar...</option>
+            <option value="male">Masculino</option>
+            <option value="female">Feminino</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Data de Nascimento</label>
+          <input [(ngModel)]="form.birthDate" name="birthDate" type="date" />
+        </div>
+        <div class="field"></div>
+      </div>
+
+      <div class="section-divider"></div>
+      <div class="section-label">Dados clínicos</div>
+      <div class="form-row row-3">
+        <div class="field">
+          <label>Nº de Processo <span class="req">*</span></label>
+          <input [(ngModel)]="form.processNumber" name="processNumber" type="number" min="1" placeholder="Ex: 12345" />
+        </div>
+        <div class="field">
+          <label>Grupo Sanguíneo <span class="req">*</span></label>
+          <select [(ngModel)]="form.bloodGroup" name="bloodGroup">
+            <option value="">Selecionar...</option>
+            <option value="A">A</option>
+            <option value="B">B</option>
+            <option value="AB">AB</option>
+            <option value="O">O</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Fator RH <span class="req">*</span></label>
+          <select [(ngModel)]="form.rhFactor" name="rhFactor">
+            <option value="">Selecionar...</option>
+            <option value="positive">Positivo (+)</option>
+            <option value="negative">Negativo (−)</option>
+          </select>
+        </div>
+      </div>
+
+      @if (error) {
+        <div class="form-error">{{ error }}</div>
+      }
+
+      <div class="form-actions">
+        <button class="btn-submit" (click)="submit()" [disabled]="saving">
+          {{ saving ? 'A criar...' : '+ Criar Paciente' }}
+        </button>
+      </div>
+
+    </div>
+  }
+
+  @if (step === 'success') {
+    <div class="success-card">
+      <div class="success-top">
+        <div class="success-circle">✓</div>
+        <div>
+          <h3 class="success-title">Paciente criado com sucesso</h3>
+          <p class="success-sub">{{ form.name }} foi registado(a) no sistema.</p>
+        </div>
+      </div>
+
+      <div class="credentials-block">
+        <div class="cred-header">
+          <span class="cred-icon">🔑</span>
+          <div>
+            <h4 class="cred-title">Credenciais de acesso</h4>
+            <p class="cred-warn">Anote e entregue ao paciente — a password não pode ser recuperada depois.</p>
+          </div>
+        </div>
+        <div class="cred-row">
+          <span class="cred-label">Email</span>
+          <span class="cred-value">{{ createdCredentials?.email }}</span>
+        </div>
+        <div class="cred-row">
+          <span class="cred-label">Password temporária</span>
+          <span class="cred-value cred-pwd">{{ createdCredentials?.password }}</span>
+        </div>
+      </div>
+
+      @if (emailError) {
+        <div class="email-error">{{ emailError }}</div>
+      }
+
+      <div class="success-actions">
+        <button class="btn-send-email"
+                [disabled]="emailSent || emailSending"
+                (click)="sendCredentialsByEmail()">
+          @if (emailSending) {
+            <span class="email-spinner"></span> A enviar...
+          } @else if (emailSent) {
+            ✓ Email enviado
+          } @else {
+            ✉ Enviar email com credenciais
+          }
+        </button>
+        <button class="btn-new" (click)="reset()">+ Criar outro paciente</button>
+      </div>
+    </div>
+  }
+
+</div>

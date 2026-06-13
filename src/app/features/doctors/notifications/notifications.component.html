@@ -1,0 +1,44 @@
+<div class="page">
+
+  <div class="page-header">
+    <div>
+      <h2 class="page-title">Notificações</h2>
+      <p class="page-subtitle">Alertas e avisos do sistema de transplantação</p>
+    </div>
+    @if (!loading && unreadCount > 0) {
+      <button class="btn-mark-all" (click)="markAllRead()">Marcar todas como lidas</button>
+    }
+  </div>
+
+  @if (loading) {
+    <div class="loading-wrap"><div class="spinner"></div><span>A carregar notificações...</span></div>
+  }
+
+  @if (!loading) {
+    @if (notifications.length === 0) {
+      <div class="empty-card">
+        <div class="empty-icon">🔔</div>
+        <p class="empty-title">Sem notificações</p>
+        <p class="empty-sub">Está tudo em dia. Nenhuma notificação pendente.</p>
+      </div>
+    } @else {
+      <div class="notif-list">
+        @for (n of notifications; track n._id) {
+          <div class="notif-item" [class.unread]="!n.read" (click)="markRead(n)">
+            <div class="notif-icon-wrap" [class]="'icon-' + n.type">
+              <span>{{ n.icon }}</span>
+            </div>
+            <div class="notif-body">
+              <p class="notif-title">{{ n.title }}</p>
+              <p class="notif-message">{{ n.message }}</p>
+              <span class="notif-time">{{ timeAgo(n.date) }}</span>
+            </div>
+            @if (!n.read) {
+              <div class="unread-dot"></div>
+            }
+          </div>
+        }
+      </div>
+    }
+  }
+</div>

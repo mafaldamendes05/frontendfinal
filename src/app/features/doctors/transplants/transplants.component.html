@@ -1,0 +1,162 @@
+<div class="page">
+
+  <div class="page-header">
+    <div>
+      <h2 class="page-title">Transplantes</h2>
+      <p class="page-subtitle">Registo e acompanhamento de procedimentos de transplante</p>
+    </div>
+    @if (!selected && !loading) {
+      <span class="count-pill">{{ filtered.length }} transplante(s)</span>
+    }
+  </div>
+
+  @if (loading) {
+    <div class="loading-wrap"><div class="spinner"></div><span>A carregar transplantes...</span></div>
+  }
+
+  @if (!loading && loadError) {
+    <div class="load-error-wrap">
+      <div class="load-error-icon">⚠️</div>
+      <p class="load-error-msg">{{ loadError }}</p>
+      <button class="btn-retry" (click)="loadTransplants()">↺ Tentar novamente</button>
+    </div>
+  }
+
+  @if (!loading && !loadError && !selected) {
+    <div class="filters-bar">
+      <input class="search-input" [(ngModel)]="search" (ngModelChange)="applyFilters()" placeholder="Pesquisar por recetor ou dador...">
+      <select [(ngModel)]="filterStatus" (ngModelChange)="applyFilters()">
+        <option value="">Todos os estados</option>
+        <option value="scheduled">Agendado</option>
+        <option value="completed">Realizado</option>
+        <option value="cancelled">Cancelado</option>
+      </select>
+    </div>
+
+    <div class="card">
+      @if (filtered.length === 0) {
+        <div class="empty-state">
+          <div class="empty-icon">🏥</div>
+          <p class="empty-title">Sem transplantes encontrados</p>
+          <p class="empty-sub">Tente ajustar os filtros de pesquisa.</p>
+        </div>
+      } @else {
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Recetor</th>
+              <th>Dador</th>
+              <th>Órgão</th>
+              <th>Estado</th>
+              <th>Data Cirurgia</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (t of filtered; track t._id) {
+              <tr class="row-clickable" (click)="select(t)">
+                <td class="td-bold">{{ receiverName(t) }}</td>
+                <td>{{ donorName(t) }}</td>
+                <td>{{ organName(t.organ) }}</td>
+                <td><span class="badge" [class]="statusClass(t.status)">{{ statusLabel(t.status) }}</span></td>
+                <td [class]="!t.transplantDate ? 'td-pending' : 'td-muted'">{{ dateLabel(t) }}</td>
+                <td class="td-actions" (click)="$event.stopPropagation()">
+                  @if (t.status === 'scheduled' && !t.transplantDate) {
+                    <button class="btn-action-schedule" (click)="select(t)">📅 Agendar Cirurgia</button>
+                  } @else if (t.status === 'scheduled' && t.transplantDate) {
+                    <button class="btn-action-complete" (click)="select(t)">✓ Concluir</button>
+                  } @else {
+                    <button class="btn-view" (click)="select(t)">Detalhes</button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </div>
+  }
+
+  @if (!loading && selected) {
+    <div class="detail-wrap">
+      <div class="detail-top">
+        <button class="btn-back" (click)="close()">← Voltar à lista</button>
+        <span class="badge detail-status-badge" [class]="statusClass(selected.status)">{{ statusLabel(selected.status) }}</span>
+      </div>
+
+      <div class="detail-grid">
+
+        <!-- Info principal -->
+        <div class="detail-card">
+          <h4 class="detail-card-title">Informação do Transplante</h4>
+          <div class="detail-rows">
+            <div class="dr"><span class="dr-label">Recetor</span><span class="dr-value">{{ receiverName(selected) }}</span></div>
+            <div class="dr"><span class="dr-label">Dador</span><span class="dr-value">{{ donorName(selected) }}</span></div>
+            <div class="dr"><span class="dr-label">Órgão</span><span class="dr-value">{{ organName(selected.organ) }}</span></div>
+            <div class="dr"><span class="dr-label">Data Cirurgia</span><span class="dr-value" [class.dr-pending]="!selected.transplantDate">{{ dateLabel(selected) }}</span></div>
+            <div class="dr"><span class="dr-label">Estado</span>
+              <span class="badge" [class]="statusClass(selected.status)">{{ statusLabel(selected.status) }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Notas -->
+        @if (selected.notes || selected.postOperativeNotes || selected.observations) {
+          <div class="detail-card">
+            <h4 class="detail-card-title">Notas</h4>
+            <p class="notes-text">{{ selected.notes || selected.postOperativeNotes || selected.observations }}</p>
+          </div>
+        }
+
+        <!-- Ações -->
+        @if (selected.status !== 'completed' && selected.status !== 'cancelled') {
+          <div class="detail-card actions-card">
+            <div class="actions-header">
+              <span class="actions-header-icon">⚙️</span>
+              <h4 class="actions-header-title">Ações do Transplante</h4>
+            </div>
+
+            @if (actionError)   { <div class="action-error">{{ actionError }}</div> }
+            @if (actionSuccess) { <div class="action-success">✓ {{ actionSuccess }}</div> }
+
+            <!-- Agendar Cirurgia -->
+            <div class="action-section">
+              <div class="action-section-header">
+                <span class="action-section-icon">📅</span>
+                <div>
+                  <span class="action-section-title">{{ !selected.transplantDate ? 'Agendar Cirurgia' : 'Data da Cirurgia' }}</span>
+                  <span class="action-section-sub">{{ !selected.transplantDate ? 'Defina a data para notificar os pacientes' : 'Atualize a data se necessário' }}</span>
+                </div>
+              </div>
+              <div class="date-row">
+                <input type="date" class="date-input" [(ngModel)]="scheduleDateInput" />
+                <button class="btn-schedule" [disabled]="scheduleLoading || !scheduleDateInput" (click)="saveDate()">
+                  @if (scheduleLoading) { <span class="btn-spinner-dark"></span> A guardar... }
+                  @else { {{ !selected.transplantDate ? '📅 Agendar Cirurgia' : 'Atualizar Data' }} }
+                </button>
+              </div>
+            </div>
+
+            <!-- Marcar como Concluído -->
+            @if (selected.status === 'scheduled') {
+              <div class="action-section">
+                <div class="action-section-header">
+                  <span class="action-section-icon">✅</span>
+                  <div>
+                    <span class="action-section-title">Concluir Transplante</span>
+                    <span class="action-section-sub">Marca o transplante como realizado e notifica os pacientes</span>
+                  </div>
+                </div>
+                <button class="btn-complete" [disabled]="completeLoading" (click)="markCompleted()">
+                  @if (completeLoading) { <span class="btn-spinner-dark"></span> A processar... }
+                  @else { ✓ Marcar como Concluído }
+                </button>
+              </div>
+            }
+          </div>
+        }
+
+      </div>
+    </div>
+  }
+</div>

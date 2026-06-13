@@ -1,0 +1,140 @@
+@if (authService.user(); as user) {
+  <div class="app-layout">
+
+    <header class="topbar">
+      @if (authService.user()?.type === 'doctor') {
+        <div class="topbar-doctor-left">
+          <div class="topbar-doctor-hello">Olá {{ userName }} 👋</div>
+          <div class="topbar-doctor-sub">Acompanhe a atividade do sistema</div>
+        </div>
+      } @else {
+        <div class="topbar-brand">
+          <span class="topbar-icon">♥</span>
+          <span class="topbar-name">TransplantMatch</span>
+        </div>
+      }
+
+      <div class="topbar-right">
+        @if (authService.user()?.type === 'doctor') {
+          <div class="topbar-user-info">
+            <span class="topbar-user-name">{{ userName }}</span>
+            @if (userEmail) {
+              <span class="topbar-user-email">{{ userEmail }}</span>
+            }
+          </div>
+        } @else {
+          <span class="topbar-greeting">Olá, {{ userName }}</span>
+        }
+        <div class="topbar-avatar">
+          @if (photoUrl) {
+            <img class="topbar-avatar-img" [src]="photoUrl" alt="foto" />
+          } @else {
+            {{ userName.charAt(0).toUpperCase() }}
+          }
+        </div>
+        <button class="topbar-logout" type="button" (click)="logout()">Sair</button>
+      </div>
+    </header>
+
+    <aside class="sidebar">
+      <nav class="sidebar-nav">
+
+        <!-- MÉDICO -->
+        @if (authService.user()?.type === 'doctor') {
+          <div class="sidebar-logo">
+            <div class="sidebar-logo-icon">♥</div>
+            <div>
+              <div class="sidebar-logo-name">Transplant+</div>
+              <div class="sidebar-logo-sub">Painel Médico</div>
+            </div>
+          </div>
+
+          <span class="nav-section">Menu</span>
+
+          <a routerLink="/dashboard" routerLinkActive="active">Painel Principal</a>
+          <a routerLink="/pending-reports" routerLinkActive="active">
+            Relatórios Pendentes
+            @if (pendingCount > 0) {
+              <span class="nav-badge">{{ pendingCount }}</span>
+            }
+          </a>
+          <a routerLink="/clinical-evaluations" routerLinkActive="active">Avaliações Clínicas</a>
+
+          <span class="nav-section">Gestão</span>
+
+          <a routerLink="/donors" routerLinkActive="active">Dadores</a>
+          <a routerLink="/receivers" routerLinkActive="active">Recetores</a>
+          <a routerLink="/compatibilities" routerLinkActive="active">Compatibilidades</a>
+          <a routerLink="/transplants" routerLinkActive="active">Transplantes</a>
+
+          <span class="nav-section">Conta</span>
+
+          <a routerLink="/notifications" routerLinkActive="active">Notificações</a>
+          <a routerLink="/doctor-profile" routerLinkActive="active">Perfil</a>
+        }
+
+        <!-- PACIENTE -->
+        @if (authService.user()?.type === 'patient') {
+          <div class="sidebar-logo">
+            <div class="sidebar-logo-icon">♥</div>
+            <div>
+              <div class="sidebar-logo-name">TransplantMatch</div>
+              <div class="sidebar-logo-sub">Área do Paciente</div>
+            </div>
+          </div>
+
+          <span class="nav-section">O Meu Processo</span>
+
+          <a routerLink="/patient-dashboard" routerLinkActive="active">O Meu Processo</a>
+        }
+
+        <!-- TÉCNICO -->
+        @if (authService.user()?.type === 'technician') {
+          <div class="sidebar-logo">
+            <div class="sidebar-logo-icon">♥</div>
+            <div>
+              <div class="sidebar-logo-name">TransplantMatch</div>
+              <div class="sidebar-logo-sub">Área do Técnico</div>
+            </div>
+          </div>
+
+          <span class="nav-section">Menu</span>
+
+          <a routerLink="/technician-dashboard" routerLinkActive="active">Dashboard</a>
+          <a routerLink="/create-patient" routerLinkActive="active">Criar Paciente</a>
+          <a routerLink="/patients" routerLinkActive="active">Pacientes</a>
+          <a routerLink="/reports" routerLinkActive="active">Relatórios</a>
+          <a routerLink="/new-report" routerLinkActive="active">Novo Relatório</a>
+
+          <span class="nav-section">Conta</span>
+
+          <a routerLink="/profile" routerLinkActive="active">Perfil</a>
+        }
+
+        <!-- ADMIN -->
+        @if (authService.user()?.type === 'admin') {
+          <div class="sidebar-logo">
+            <div class="sidebar-logo-icon">♥</div>
+            <div>
+              <div class="sidebar-logo-name">TransplantMatch</div>
+              <div class="sidebar-logo-sub">Administração</div>
+            </div>
+          </div>
+
+          <span class="nav-section">Gestão</span>
+
+          <a routerLink="/admin" routerLinkActive="active">Painel de Admin</a>
+        }
+
+      </nav>
+    </aside>
+
+    <main class="content">
+      <router-outlet />
+    </main>
+
+  </div>
+
+} @else {
+  <router-outlet />
+}

@@ -1,0 +1,116 @@
+:host { display: block; width: 100%; }
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 1.5rem;
+}
+.page-header h2 { font-size: 1.6rem; font-weight: 700; margin: 0; }
+.subtitle { font-size: 0.95rem; color: var(--color-text-muted); margin: 0; }
+
+.search-input {
+  padding: 9px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  font-size: 0.9rem;
+  width: 280px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.search-input:focus { border-color: var(--color-accent); }
+
+.loading { color: var(--color-text-muted); font-size: 0.95rem; }
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 60px 20px;
+  color: var(--color-text-muted);
+  font-size: 0.95rem;
+}
+.empty-state span { font-size: 2.5rem; }
+
+.patients-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.patient-card {
+  background: white;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 18px 22px;
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 20px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.patient-card:hover {
+  border-color: #f9a8d4;
+  box-shadow: 0 2px 10px rgba(236,72,153,0.08);
+}
+
+.patient-main { display: flex; align-items: center; gap: 16px; }
+
+.patient-actions { display: flex; align-items: center; }
+.btn-xml-export {
+  padding: 6px 12px;
+  background: #1e3a5f;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s;
+  white-space: nowrap;
+}
+.btn-xml-export:hover { opacity: 0.85; }
+
+.avatar {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--color-accent), #f472b6);
+  color: white;
+  font-size: 1.2rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.patient-info { display: flex; flex-direction: column; gap: 3px; }
+.patient-name { font-weight: 700; font-size: 1rem; color: var(--color-text); }
+.patient-meta { font-size: 0.82rem; color: var(--color-text-muted); }
+
+.report-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+.count { font-size: 1.4rem; font-weight: 700; color: var(--color-text); }
+.count-label { font-size: 0.8rem; color: var(--color-text-muted); margin-right: 4px; }
+
+.badge {
+  display: inline-flex;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.no-report      { background: #f3f4f6; color: #6b7280; }
+.s-pending      { background: #fffbeb; color: #b45309; }
+.s-validated    { background: #ecfdf5; color: #15803d; }
+.s-needsMoreExams { background: #eff6ff; color: #1d4ed8; }
+.s-rejected     { background: #fff1f2; color: #be123c; }

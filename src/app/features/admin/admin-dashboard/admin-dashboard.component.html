@@ -1,0 +1,128 @@
+<div class="page">
+
+  <div class="page-header">
+    <div>
+      <h2 class="page-title">Painel de Administração</h2>
+      <p class="page-subtitle">Gestão de utilizadores do sistema</p>
+    </div>
+  </div>
+
+  @if (!loading) {
+    <div class="stats-row">
+      <div class="stat-card">
+        <span class="stat-value">{{ allUsers.length }}</span>
+        <span class="stat-label">Total de utilizadores</span>
+      </div>
+      <div class="stat-card stat-card--green">
+        <span class="stat-value">{{ onlineCount }}</span>
+        <span class="stat-label">Online agora</span>
+      </div>
+      <div class="stat-card stat-card--red">
+        <span class="stat-value">{{ disabledCount }}</span>
+        <span class="stat-label">Contas desativadas</span>
+      </div>
+      <div class="stat-card stat-card--purple">
+        <span class="stat-value">{{ newThisMonthCount }}</span>
+        <span class="stat-label">Registados este mês</span>
+      </div>
+    </div>
+  }
+
+  @if (resetResult) {
+    <div class="reset-banner" [class.reset-banner--error]="resetResult['emailFailed']">
+      <span class="reset-icon">🔑</span>
+      <div>
+        <strong>Password temporária gerada</strong>
+        <span class="reset-pass">{{ resetResult.password }}</span>
+        @if (resetResult['emailFailed']) {
+          <span class="reset-note reset-note--warn">Email não enviado — entregue esta password manualmente ao utilizador.</span>
+        } @else {
+          <span class="reset-note">Email enviado ao utilizador com as novas credenciais.</span>
+        }
+      </div>
+      <button class="reset-close" (click)="resetResult = null">✕</button>
+    </div>
+  }
+
+  @if (error) {
+    <div class="error-box">{{ error }}</div>
+  }
+
+  <div class="tabs">
+    <button class="tab" [class.active]="tab === 'patient'"    (click)="tab = 'patient';    search = ''; resetResult = null">
+      Pacientes <span class="tab-count">{{ countByType('patient') }}</span>
+    </button>
+    <button class="tab" [class.active]="tab === 'doctor'"     (click)="tab = 'doctor';     search = ''; resetResult = null">
+      Médicos <span class="tab-count">{{ countByType('doctor') }}</span>
+    </button>
+    <button class="tab" [class.active]="tab === 'technician'" (click)="tab = 'technician'; search = ''; resetResult = null">
+      Técnicos <span class="tab-count">{{ countByType('technician') }}</span>
+    </button>
+  </div>
+
+  <div class="toolbar">
+    <input class="search-input" [(ngModel)]="search" placeholder="Pesquisar por nome ou email..." />
+    <span class="result-count">{{ filtered.length }} utilizador(es)</span>
+  </div>
+
+  @if (loading) {
+    <div class="loading">A carregar utilizadores...</div>
+  } @else if (filtered.length === 0) {
+    <div class="empty">Nenhum utilizador encontrado.</div>
+  } @else {
+    <div class="table-card">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Nome</th>
+            <th>Email</th>
+            <th>Último Login</th>
+            <th>Estado</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (u of filtered; track u._id) {
+            <tr [class.inactive-row]="!u.active">
+              <td>
+                <div class="user-name-cell">
+                  <div class="avatar" [class.avatar-online]="isOnline(u)">{{ (u.name ?? '?')[0].toUpperCase() }}</div>
+                  <span>{{ u.name }}</span>
+                </div>
+              </td>
+              <td class="email-cell">{{ u.email }}</td>
+              <td>
+                @if (isOnline(u)) {
+                  <span class="badge-online">Online</span>
+                }
+                <span class="login-time" [class.login-time-dim]="!isOnline(u)">{{ lastLoginLabel(u) }}</span>
+              </td>
+              <td>
+                @if (u.active) {
+                  <span class="badge-active">Ativo</span>
+                } @else {
+                  <span class="badge-inactive">Desativado</span>
+                }
+              </td>
+              <td class="actions-cell">
+                <button class="btn-action btn-toggle"
+                        [class.btn-reactivate]="!u.active"
+                        (click)="toggle(u)"
+                        [title]="u.active ? 'Desativar conta' : 'Reativar conta'">
+                  {{ u.active ? 'Desativar' : 'Reativar' }}
+                </button>
+                <button class="btn-action btn-reset" (click)="resetPassword(u)" title="Gerar nova password temporária">
+                  Reset Password
+                </button>
+                <button class="btn-action btn-delete" (click)="delete(u)" title="Eliminar utilizador">
+                  Eliminar
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+</div>

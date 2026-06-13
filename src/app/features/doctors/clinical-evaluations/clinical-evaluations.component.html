@@ -1,0 +1,209 @@
+<div class="page">
+
+  <!-- HEADER -->
+  <div class="page-header">
+    <div>
+      <h2 class="page-title">Avaliações Clínicas</h2>
+      <p class="page-subtitle">Relatórios validados prontos para avaliação de elegibilidade</p>
+    </div>
+    @if (!loading) {
+      <span class="count-pill">{{ filteredReports.length }} relatório(s) validado(s)</span>
+    }
+  </div>
+
+  @if (loading) {
+    <div class="loading-wrap"><div class="spinner"></div><span>A carregar relatórios...</span></div>
+  }
+
+  @if (!loading) {
+    <div class="filters-bar">
+      <input class="search-input" [(ngModel)]="search" (ngModelChange)="applyFilters()" placeholder="Pesquisar por paciente ou órgão...">
+      <select [(ngModel)]="filterType" (ngModelChange)="applyFilters()">
+        <option value="">Todos os tipos</option>
+        <option value="donor">Dador</option>
+        <option value="receiver">Recetor</option>
+      </select>
+    </div>
+
+    <div class="card">
+      @if (filteredReports.length === 0) {
+        <div class="empty-state">
+          <div class="empty-icon">📋</div>
+          <p class="empty-title">Sem relatórios validados</p>
+          <p class="empty-sub">Ainda não existem relatórios prontos para avaliação clínica.</p>
+        </div>
+      } @else {
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Paciente</th>
+              <th>Órgão</th>
+              <th>Tipo</th>
+              <th>Técnico</th>
+              <th>Estado Clínico</th>
+              <th>Data</th>
+              <th>Avaliação</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of filteredReports; track r._id) {
+              <tr>
+                <td class="td-bold">{{ patientName(r) }}</td>
+                <td>{{ organName(r) }}</td>
+                <td><span class="badge" [class]="r.reportType === 'donor' ? 'badge-donor' : 'badge-receiver'">{{ typeLabel(r.reportType) }}</span></td>
+                <td class="td-muted">{{ techName(r) }}</td>
+                <td><span class="badge" [class]="'badge-' + r.clinicalStatus">{{ statusLabel(r.clinicalStatus) }}</span></td>
+                <td class="td-muted">{{ r.createdAt | slice:0:10 }}</td>
+                <td>
+                  @if (hasEvaluation(r)) {
+                    <span class="badge badge-done">✓ Avaliado</span>
+                  } @else {
+                    <button class="btn-eval" (click)="openModal(r)">+ Fazer Avaliação</button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </div>
+  }
+</div>
+
+<!-- ═══════ MODAL ═══════ -->
+@if (modalStep && modalReport) {
+  <div class="modal-overlay" (click)="closeModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+
+      <!-- STEP INDICATOR -->
+      <div class="modal-steps">
+        <div class="step" [class.active]="modalStep === 'eval'" [class.done]="modalStep === 'create-record'">
+          <span class="step-num">{{ modalStep === 'create-record' ? '✓' : '1' }}</span>
+          <span class="step-lbl">Avaliação Clínica</span>
+        </div>
+        <div class="step-line" [class.done]="modalStep === 'create-record'"></div>
+        <div class="step" [class.active]="modalStep === 'create-record'">
+          <span class="step-num">2</span>
+          <span class="step-lbl">Criar {{ recordTypeLabel }}</span>
+        </div>
+      </div>
+
+      <!-- ── STEP 1: EVALUATION FORM ── -->
+      @if (modalStep === 'eval') {
+        <div class="modal-header">
+          <div>
+            <h3 class="modal-title">Avaliação Clínica</h3>
+            <p class="modal-sub">Preencha a avaliação de elegibilidade para este relatório</p>
+          </div>
+          <button class="modal-close" (click)="closeModal()">✕</button>
+        </div>
+
+        <div class="modal-info-strip">
+          <div class="modal-info-field">
+            <span class="mif-label">Relatório</span>
+            <span class="mif-value">{{ typeLabel(modalReport.reportType) }} — {{ organName(modalReport) }}</span>
+          </div>
+          <div class="modal-info-sep"></div>
+          <div class="modal-info-field">
+            <span class="mif-label">Paciente</span>
+            <span class="mif-value">{{ patientName(modalReport) }}</span>
+          </div>
+          <div class="modal-info-sep"></div>
+          <div class="modal-info-field">
+            <span class="mif-label">Técnico</span>
+            <span class="mif-value">{{ techName(modalReport) }}</span>
+          </div>
+          <div class="modal-info-sep"></div>
+          <div class="modal-info-field">
+            <span class="mif-label">Estado Clínico</span>
+            <span class="badge" [class]="'badge-' + modalReport.clinicalStatus">{{ statusLabel(modalReport.clinicalStatus) }}</span>
+          </div>
+        </div>
+
+        @if (error) { <div class="modal-error">{{ error }}</div> }
+
+        <div class="modal-body">
+          <div class="form-row">
+            <div class="field">
+              <label>Decisão <span class="req">*</span></label>
+              <select [(ngModel)]="evalForm.decision" name="decision">
+                <option value="eligible">Elegível</option>
+                <option value="needsMoreExams">Necessita mais exames</option>
+                <option value="notEligible">Não elegível</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Prioridade <span class="req">*</span></label>
+              <select [(ngModel)]="evalForm.priority" name="priority">
+                <option [value]="1">1 — Urgente</option>
+                <option [value]="2">2 — Alta</option>
+                <option [value]="3">3 — Normal</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label>Observações</label>
+            <textarea [(ngModel)]="evalForm.observations" name="observations" rows="3" placeholder="Notas clínicas sobre a elegibilidade do paciente..."></textarea>
+          </div>
+          @if (evalForm.decision === 'eligible') {
+            <div class="next-hint">
+              <span class="hint-icon">ℹ️</span>
+              <span>Se elegível, será solicitada a criação do registo de <strong>{{ recordTypeLabel }}</strong> no passo seguinte.</span>
+            </div>
+          }
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn-cancel" (click)="closeModal()">Cancelar</button>
+          <button class="btn-submit" (click)="submitEval()" [disabled]="saving">
+            {{ saving ? 'A guardar...' : 'Guardar e Continuar →' }}
+          </button>
+        </div>
+      }
+
+      <!-- ── STEP 2: SUCCESS SCREEN ── -->
+      @if (modalStep === 'create-record') {
+        <div class="modal-header">
+          <div>
+            <h3 class="modal-title">{{ recordTypeLabel }} criado com sucesso</h3>
+            <p class="modal-sub">O registo foi adicionado à lista de {{ recordTypeLabel === 'Dador' ? 'Dadores' : 'Recetores' }}</p>
+          </div>
+          <button class="modal-close" (click)="closeModal()">✕</button>
+        </div>
+
+        <div class="success-body">
+          <div class="success-circle">✓</div>
+          <h4 class="success-title">Avaliação e registo concluídos</h4>
+          <p class="success-desc">
+            O paciente <strong>{{ patientName(modalReport) }}</strong> foi avaliado como elegível
+            e adicionado automaticamente à lista de <strong>{{ recordTypeLabel === 'Dador' ? 'Dadores' : 'Recetores' }}</strong>.
+          </p>
+
+          <div class="success-summary">
+            <div class="ss-row">
+              <span class="ss-label">Paciente</span>
+              <span class="ss-value">{{ patientName(modalReport) }}</span>
+            </div>
+            <div class="ss-row">
+              <span class="ss-label">Órgão</span>
+              <span class="ss-value">{{ organName(modalReport) }}</span>
+            </div>
+            <div class="ss-row">
+              <span class="ss-label">Tipo</span>
+              <span class="badge" [class]="modalReport.reportType === 'donor' ? 'badge-donor' : 'badge-receiver'">{{ typeLabel(modalReport.reportType) }}</span>
+            </div>
+            <div class="ss-row">
+              <span class="ss-label">Estado inicial</span>
+              <span class="ss-value">{{ modalReport.reportType === 'donor' ? 'Ativo' : 'Em Espera' }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn-submit" (click)="closeModal()">Fechar</button>
+        </div>
+      }
+
+    </div>
+  </div>
+}

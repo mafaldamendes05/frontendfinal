@@ -1,0 +1,271 @@
+<div class="page-header">
+  <div>
+    <h2>Relatórios</h2>
+    <p class="subtitle">{{ reports.length }} relatório(s) no sistema</p>
+  </div>
+  <div class="header-filters">
+    <input class="search-input" type="text" placeholder="Pesquisar..." [(ngModel)]="search" />
+    <select class="filter-select" [(ngModel)]="filterStatus">
+      <option value="">Todos os estados</option>
+      <option value="pending">Pendente</option>
+      <option value="validated">Validado</option>
+      <option value="needsMoreExams">Mais exames</option>
+      <option value="rejected">Rejeitado</option>
+    </select>
+  </div>
+</div>
+
+@if (loading) {
+  <p class="loading">A carregar...</p>
+}
+
+@if (!loading) {
+  <div class="reports-layout" [class.has-detail]="selected">
+
+    <!-- LIST -->
+    <div class="reports-list">
+      @if (filtered.length === 0) {
+        <div class="empty-state">
+          <span>📄</span>
+          <p>Nenhum relatório encontrado.</p>
+        </div>
+      }
+      @for (r of filtered; track r._id) {
+        <div class="report-row" [class.selected]="selected?._id === r._id">
+
+          <!-- info (clicável para ver detalhes) -->
+          <div class="report-row-main" (click)="select(r)">
+            <span class="report-type-icon">{{ r.reportType === 'donor' ? '💚' : '⏳' }}</span>
+            <div class="report-row-info">
+              <span class="report-patient">{{ getPatientName(r.patient) }}</span>
+              <span class="report-meta">{{ r.reportType === 'donor' ? 'Dador' : 'Recetor' }} · {{ r.createdAt | slice:0:10 }}</span>
+            </div>
+          </div>
+
+          <!-- badges + ações -->
+          <div class="report-row-right">
+            <span class="badge" [class]="'cl-' + r.clinicalStatus">{{ clinicalLabel(r.clinicalStatus) }}</span>
+            <span class="badge" [class]="'vs-' + r.validationStatus">{{ statusLabel(r.validationStatus) }}</span>
+
+            <div class="row-actions">
+              <button class="action-btn view"   title="Ver detalhes" (click)="select(r)">👁</button>
+              <button class="action-btn edit"   title="Editar"       (click)="editReport(r)">✏️</button>
+              <button class="action-btn delete" title="Eliminar"     (click)="askDelete(r._id); $event.stopPropagation()">🗑</button>
+            </div>
+          </div>
+
+          <!-- confirmação de eliminação -->
+          @if (confirmDeleteId === r._id) {
+            <div class="delete-confirm" (click)="$event.stopPropagation()">
+              <span>Eliminar este relatório?</span>
+              <button class="btn-confirm-yes" (click)="confirmDelete(r._id)">Confirmar</button>
+              <button class="btn-confirm-no"  (click)="cancelDelete()">Cancelar</button>
+            </div>
+          }
+
+        </div>
+      }
+    </div>
+
+    <!-- DETAIL PANEL -->
+    @if (selected) {
+      <div class="detail-panel">
+        <div class="detail-header">
+          <h3>Detalhe do Relatório</h3>
+          <div class="detail-header-actions">
+            <button class="btn-xml" type="button" (click)="exportXml()">⬇ Exportar XML</button>
+            <button class="btn-pdf" type="button" (click)="printPdf()">🖨️ Imprimir / PDF</button>
+            <button class="btn-close" type="button" (click)="select(selected)">✕</button>
+          </div>
+        </div>
+
+        <div class="detail-body">
+
+          <!-- Dados Gerais -->
+          <section class="detail-section">
+            <h4 class="section-label">Dados Gerais</h4>
+            <div class="detail-grid">
+              <div class="detail-field">
+                <span class="field-label">Paciente</span>
+                <span class="field-value">{{ getPatientName(selected.patient) }}</span>
+              </div>
+              <div class="detail-field">
+                <span class="field-label">Tipo</span>
+                <span class="field-value">{{ selected.reportType === 'donor' ? 'Dador' : 'Recetor' }}</span>
+              </div>
+              <div class="detail-field">
+                <span class="field-label">Estado clínico</span>
+                <span class="field-value">
+                  <span class="badge" [class]="'cl-' + selected.clinicalStatus">{{ clinicalLabel(selected.clinicalStatus) }}</span>
+                </span>
+              </div>
+              <div class="detail-field">
+                <span class="field-label">Validação</span>
+                <span class="field-value">
+                  <span class="badge" [class]="'vs-' + selected.validationStatus">{{ statusLabel(selected.validationStatus) }}</span>
+                </span>
+              </div>
+              <div class="detail-field">
+                <span class="field-label">Órgão</span>
+                <span class="field-value">{{ getOrganName(selected.organ) }}</span>
+              </div>
+              <div class="detail-field">
+                <span class="field-label">Data</span>
+                <span class="field-value">{{ selected.createdAt | slice:0:10 }}</span>
+              </div>
+            </div>
+            @if (selected.notes) {
+              <div class="detail-notes">
+                <span class="field-label">Notas</span>
+                <p>{{ selected.notes }}</p>
+              </div>
+            }
+          </section>
+
+          <!-- Sinais Vitais -->
+          @if (selected.vitalSigns) {
+            <section class="detail-section">
+              <h4 class="section-label">Sinais Vitais</h4>
+              <div class="detail-grid">
+                @if (selected.vitalSigns.bloodPressure) {
+                  <div class="detail-field">
+                    <span class="field-label">Pressão arterial</span>
+                    <span class="field-value">{{ selected.vitalSigns.bloodPressure }} mmHg</span>
+                  </div>
+                }
+                @if (selected.vitalSigns.heartRate) {
+                  <div class="detail-field">
+                    <span class="field-label">Freq. cardíaca</span>
+                    <span class="field-value">{{ selected.vitalSigns.heartRate }} bpm</span>
+                  </div>
+                }
+                @if (selected.vitalSigns.respiratoryRate) {
+                  <div class="detail-field">
+                    <span class="field-label">Freq. respiratória</span>
+                    <span class="field-value">{{ selected.vitalSigns.respiratoryRate }} rpm</span>
+                  </div>
+                }
+                @if (selected.vitalSigns.temperature) {
+                  <div class="detail-field">
+                    <span class="field-label">Temperatura</span>
+                    <span class="field-value">{{ selected.vitalSigns.temperature }} °C</span>
+                  </div>
+                }
+                @if (selected.vitalSigns.weight) {
+                  <div class="detail-field">
+                    <span class="field-label">Peso</span>
+                    <span class="field-value">{{ selected.vitalSigns.weight }} kg</span>
+                  </div>
+                }
+                @if (selected.vitalSigns.height) {
+                  <div class="detail-field">
+                    <span class="field-label">Altura</span>
+                    <span class="field-value">{{ selected.vitalSigns.height }} cm</span>
+                  </div>
+                }
+              </div>
+            </section>
+          }
+
+          <!-- Valores Laboratoriais -->
+          @if (selected.labValues) {
+            <section class="detail-section">
+              <h4 class="section-label">Valores Laboratoriais</h4>
+              <div class="detail-grid">
+                @if (selected.labValues.creatinine) {
+                  <div class="detail-field">
+                    <span class="field-label">Creatinina</span>
+                    <span class="field-value">{{ selected.labValues.creatinine }} mg/dL</span>
+                  </div>
+                }
+                @if (selected.labValues.hemoglobin) {
+                  <div class="detail-field">
+                    <span class="field-label">Hemoglobina</span>
+                    <span class="field-value">{{ selected.labValues.hemoglobin }} g/dL</span>
+                  </div>
+                }
+                @if (selected.labValues.platelets) {
+                  <div class="detail-field">
+                    <span class="field-label">Plaquetas</span>
+                    <span class="field-value">{{ selected.labValues.platelets }} ×10³/µL</span>
+                  </div>
+                }
+                @if (selected.labValues.leucocytes) {
+                  <div class="detail-field">
+                    <span class="field-label">Leucócitos</span>
+                    <span class="field-value">{{ selected.labValues.leucocytes }} ×10³/µL</span>
+                  </div>
+                }
+                @if (selected.labValues.sodium) {
+                  <div class="detail-field">
+                    <span class="field-label">Sódio</span>
+                    <span class="field-value">{{ selected.labValues.sodium }} mEq/L</span>
+                  </div>
+                }
+                @if (selected.labValues.potassium) {
+                  <div class="detail-field">
+                    <span class="field-label">Potássio</span>
+                    <span class="field-value">{{ selected.labValues.potassium }} mEq/L</span>
+                  </div>
+                }
+                @if (selected.labValues.alt) {
+                  <div class="detail-field">
+                    <span class="field-label">ALT</span>
+                    <span class="field-value">{{ selected.labValues.alt }} U/L</span>
+                  </div>
+                }
+                @if (selected.labValues.ast) {
+                  <div class="detail-field">
+                    <span class="field-label">AST</span>
+                    <span class="field-value">{{ selected.labValues.ast }} U/L</span>
+                  </div>
+                }
+                @if (selected.labValues.bilirubin) {
+                  <div class="detail-field">
+                    <span class="field-label">Bilirrubina</span>
+                    <span class="field-value">{{ selected.labValues.bilirubin }} mg/dL</span>
+                  </div>
+                }
+              </div>
+            </section>
+          }
+
+          <!-- Serologias -->
+          @if (selected.serology) {
+            <section class="detail-section">
+              <h4 class="section-label">Serologias</h4>
+              <div class="serology-grid">
+                <div class="serology-item" [class.positive]="selected.serology.hiv">
+                  <span>{{ selected.serology.hiv ? '🔴' : '🟢' }} HIV</span>
+                  <span class="sero-result">{{ selected.serology.hiv ? 'Positivo' : 'Negativo' }}</span>
+                </div>
+                <div class="serology-item" [class.positive]="selected.serology.hepatitisB">
+                  <span>{{ selected.serology.hepatitisB ? '🔴' : '🟢' }} Hepatite B</span>
+                  <span class="sero-result">{{ selected.serology.hepatitisB ? 'Positivo' : 'Negativo' }}</span>
+                </div>
+                <div class="serology-item" [class.positive]="selected.serology.hepatitisC">
+                  <span>{{ selected.serology.hepatitisC ? '🔴' : '🟢' }} Hepatite C</span>
+                  <span class="sero-result">{{ selected.serology.hepatitisC ? 'Positivo' : 'Negativo' }}</span>
+                </div>
+                <div class="serology-item" [class.positive]="selected.serology.cmv">
+                  <span>{{ selected.serology.cmv ? '🔴' : '🟢' }} CMV</span>
+                  <span class="sero-result">{{ selected.serology.cmv ? 'Positivo' : 'Negativo' }}</span>
+                </div>
+                <div class="serology-item" [class.positive]="selected.serology.ebv">
+                  <span>{{ selected.serology.ebv ? '🔴' : '🟢' }} EBV</span>
+                  <span class="sero-result">{{ selected.serology.ebv ? 'Positivo' : 'Negativo' }}</span>
+                </div>
+                <div class="serology-item" [class.positive]="selected.serology.toxoplasmosis">
+                  <span>{{ selected.serology.toxoplasmosis ? '🔴' : '🟢' }} Toxoplasmose</span>
+                  <span class="sero-result">{{ selected.serology.toxoplasmosis ? 'Positivo' : 'Negativo' }}</span>
+                </div>
+              </div>
+            </section>
+          }
+
+        </div>
+      </div>
+    }
+
+  </div>
+}

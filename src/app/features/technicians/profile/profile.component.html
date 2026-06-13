@@ -1,0 +1,161 @@
+<div class="page-header">
+  <div>
+    <h2>Perfil</h2>
+    <p class="subtitle">Informações da sua conta e actividade</p>
+  </div>
+</div>
+
+@if (loading) {
+  <p class="loading">A carregar...</p>
+}
+
+@if (!loading) {
+  <div class="profile-layout">
+
+    <!-- LEFT COLUMN -->
+    <div class="left-col">
+
+      <!-- IDENTITY CARD -->
+      <div class="card identity-card">
+
+        <!-- hidden file input -->
+        <input
+          #photoInput
+          type="file"
+          accept="image/*"
+          style="display:none"
+          (change)="onPhotoSelected($event)"
+        />
+
+        <div class="avatar-ring" (click)="triggerPhotoUpload()" title="Clique para alterar a foto">
+          @if (photoUrl) {
+            <img class="avatar-photo" [src]="photoUrl" alt="Foto de perfil" />
+          } @else {
+            <div class="avatar">{{ initials }}</div>
+          }
+          <div class="avatar-overlay">
+            <span class="camera-icon">📷</span>
+          </div>
+        </div>
+
+        @if (photoUrl) {
+          <button class="btn-remove-photo" type="button" (click)="removePhoto()">Remover foto</button>
+        }
+
+        <div class="identity-name">{{ displayName }}</div>
+        <div class="identity-role">{{ roleLabel }}</div>
+        @if (userInfo?.email) {
+          <div class="identity-email">{{ userInfo.email }}</div>
+        }
+        <div class="identity-divider"></div>
+        <div class="identity-meta">
+          @if (userInfo?.employeeNumber) {
+            <div class="meta-item">
+              <span class="meta-label">Nº de Funcionário</span>
+              <span class="meta-value">{{ userInfo.employeeNumber }}</span>
+            </div>
+          }
+          <div class="meta-item">
+            <span class="meta-label">Tipo de conta</span>
+            <span class="meta-value">{{ roleLabel }}</span>
+          </div>
+          @if (userInfo?.createdAt) {
+            <div class="meta-item">
+              <span class="meta-label">Membro desde</span>
+              <span class="meta-value">{{ userInfo.createdAt | slice:0:10 }}</span>
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- STATS -->
+      <div class="card stats-card">
+        <h4 class="card-title">Relatórios emitidos</h4>
+        <div class="stat-row total">
+          <span class="stat-label">Total</span>
+          <span class="stat-value">{{ stats.total }}</span>
+        </div>
+        <div class="stat-row pending">
+          <span class="stat-dot"></span>
+          <span class="stat-label">Pendentes</span>
+          <span class="stat-value">{{ stats.pending }}</span>
+        </div>
+        <div class="stat-row validated">
+          <span class="stat-dot"></span>
+          <span class="stat-label">Validados</span>
+          <span class="stat-value">{{ stats.validated }}</span>
+        </div>
+        <div class="stat-row needs">
+          <span class="stat-dot"></span>
+          <span class="stat-label">Mais exames</span>
+          <span class="stat-value">{{ stats.needsMoreExams }}</span>
+        </div>
+        <div class="stat-row rejected">
+          <span class="stat-dot"></span>
+          <span class="stat-label">Rejeitados</span>
+          <span class="stat-value">{{ stats.rejected }}</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT COLUMN -->
+    <div class="right-col">
+
+      <!-- RECENT ACTIVITY -->
+      <div class="card">
+        <h4 class="card-title">Actividade recente</h4>
+
+        @if (recentReports.length === 0) {
+          <p class="empty-text">Nenhum relatório emitido ainda.</p>
+        }
+
+        <div class="activity-list">
+          @for (r of recentReports; track r._id) {
+            <div class="activity-item">
+              <div class="activity-icon" [class]="r.reportType">
+                {{ r.reportType === 'donor' ? '💚' : '⏳' }}
+              </div>
+              <div class="activity-info">
+                <span class="activity-patient">{{ patientName(r) }}</span>
+                <span class="activity-meta">
+                  {{ typeLabel(r.reportType) }} · {{ r.createdAt | slice:0:10 }}
+                </span>
+              </div>
+              <span class="activity-badge" [class]="'vs-' + r.validationStatus">
+                {{ statusLabel(r.validationStatus) }}
+              </span>
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- ACCOUNT INFO -->
+      <div class="card">
+        <h4 class="card-title">Dados da conta</h4>
+        <div class="info-grid">
+          <div class="info-field">
+            <span class="info-label">Nome completo</span>
+            <span class="info-value">{{ displayName }}</span>
+          </div>
+          <div class="info-field">
+            <span class="info-label">Email</span>
+            <span class="info-value">{{ userInfo?.email ?? '—' }}</span>
+          </div>
+          <div class="info-field">
+            <span class="info-label">Função</span>
+            <span class="info-value">{{ roleLabel }}</span>
+          </div>
+          <div class="info-field">
+            <span class="info-label">Estado da conta</span>
+            <span class="info-value account-active">● Activa</span>
+          </div>
+        </div>
+        <p class="info-note">Para alterar os dados da conta contacte o administrador do sistema.</p>
+      </div>
+
+    </div>
+
+  </div>
+}
+

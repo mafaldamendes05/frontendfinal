@@ -1,0 +1,63 @@
+<div class="page-header">
+  <div>
+    <h2>Pacientes</h2>
+    <p class="subtitle">{{ patients.length }} paciente(s) registado(s)</p>
+  </div>
+  <input class="search-input" type="text" placeholder="Pesquisar por nome, processo ou grupo..." [(ngModel)]="search" />
+</div>
+
+@if (loading) {
+  <p class="loading">A carregar...</p>
+}
+
+@if (!loading && filtered.length === 0) {
+  <div class="empty-state">
+    <span>👤</span>
+    <p>Nenhum paciente encontrado.</p>
+  </div>
+}
+
+@if (!loading && filtered.length > 0) {
+  <div class="patients-list">
+    @for (p of filtered; track p._id) {
+      <div class="patient-card">
+
+        <!-- Avatar + info -->
+        <div class="patient-main">
+          <div class="avatar">{{ getName(p)[0].toUpperCase() }}</div>
+          <div class="patient-info">
+            <span class="patient-name">{{ getName(p) }}</span>
+            <span class="patient-meta">Processo nº {{ validProcess(p.processNumber) }}</span>
+            <span class="patient-meta">
+              Grupo sanguíneo: <strong>{{ p.bloodGroup || '—' }}{{ p.bloodGroup ? rhLabel(p.rhFactor) : '' }}</strong>
+            </span>
+          </div>
+        </div>
+
+        <!-- Ações -->
+        <div class="patient-actions">
+          <button class="btn-xml-export" (click)="exportXml(p)" title="Exportar dados em XML">⬇ XML</button>
+        </div>
+
+        <!-- Relatórios -->
+        <div class="report-summary">
+          @if (getReports(p._id).length === 0) {
+            <span class="badge no-report">Sem relatórios</span>
+          } @else {
+            <span class="count">{{ getReports(p._id).length }}</span>
+            <span class="count-label">relatório(s)</span>
+            @for (status of ['pending','validated','needsMoreExams','rejected']; track status) {
+              @if (getReports(p._id).filter(r => r.validationStatus === status).length > 0) {
+                <span class="badge" [class]="'s-' + status">
+                  {{ getReports(p._id).filter(r => r.validationStatus === status).length }}
+                  {{ statusLabel(status) }}
+                </span>
+              }
+            }
+          }
+        </div>
+
+      </div>
+    }
+  </div>
+}

@@ -1,0 +1,241 @@
+@if (loading) {
+  <div class="loading-overlay">
+    <div class="spinner"></div>
+    <p>A carregar dados...</p>
+  </div>
+}
+
+<!-- HEADER -->
+<div class="dash-header">
+  <div>
+    <h2>Dashboard</h2>
+    <p class="today-date">{{ today }}</p>
+  </div>
+  <div class="welcome-chip">
+    <span class="chip-icon">🏥</span>
+    <span>Bem-vindo, <strong>{{ authService.user()?.name ?? 'Técnico' }}</strong></span>
+  </div>
+</div>
+
+<!-- KPI CARDS -->
+<section class="kpi-grid">
+
+  <div class="kpi-card">
+    <div class="kpi-icon-wrap blue">📋</div>
+    <div>
+      <span class="kpi-value">{{ stats.totalReports }}</span>
+      <span class="kpi-label">Total de Relatórios</span>
+    </div>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-icon-wrap amber">⏳</div>
+    <div>
+      <span class="kpi-value amber">{{ stats.pendingReports }}</span>
+      <span class="kpi-label">Pendentes</span>
+    </div>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-icon-wrap green">✅</div>
+    <div>
+      <span class="kpi-value green">{{ stats.validatedReports }}</span>
+      <span class="kpi-label">Validados</span>
+    </div>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-icon-wrap pink">🧑‍⚕️</div>
+    <div>
+      <span class="kpi-value pink">{{ stats.totalPatients }}</span>
+      <span class="kpi-label">Pacientes</span>
+    </div>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-icon-wrap red">🚨</div>
+    <div>
+      <span class="kpi-value red">{{ stats.criticalPatients }}</span>
+      <span class="kpi-label">Estado Crítico</span>
+    </div>
+  </div>
+
+</section>
+
+<!-- CHARTS ROW -->
+<section class="charts-row">
+
+  <!-- Relatórios por validação -->
+  <div class="chart-card">
+    <div class="card-title-row">
+      <span class="card-accent blue"></span>
+      <h3>Estado de Validação</h3>
+    </div>
+
+    @if (stats.totalReports === 0) {
+      <p class="no-data">Sem relatórios ainda.</p>
+    } @else {
+      <div class="bar-chart">
+        <div class="bar-row">
+          <span class="bar-label">Pendentes</span>
+          <div class="bar-track">
+            <div class="bar-fill amber" [style.width]="barWidth(stats.pendingReports, stats.totalReports)"></div>
+          </div>
+          <span class="bar-value">{{ stats.pendingReports }}</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-label">Validados</span>
+          <div class="bar-track">
+            <div class="bar-fill green" [style.width]="barWidth(stats.validatedReports, stats.totalReports)"></div>
+          </div>
+          <span class="bar-value">{{ stats.validatedReports }}</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-label">Mais exames</span>
+          <div class="bar-track">
+            <div class="bar-fill blue" [style.width]="barWidth(stats.needsMoreExams, stats.totalReports)"></div>
+          </div>
+          <span class="bar-value">{{ stats.needsMoreExams }}</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-label">Rejeitados</span>
+          <div class="bar-track">
+            <div class="bar-fill red" [style.width]="barWidth(stats.rejectedReports, stats.totalReports)"></div>
+          </div>
+          <span class="bar-value">{{ stats.rejectedReports }}</span>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Estado clínico -->
+  <div class="chart-card">
+    <div class="card-title-row">
+      <span class="card-accent green"></span>
+      <h3>Estado Clínico</h3>
+    </div>
+    <div class="donut-wrap">
+      <div class="donut" [style.background]="donutGradient()">
+        <div class="donut-hole">
+          <span class="donut-total">{{ stats.totalReports }}</span>
+          <span class="donut-sub">relatórios</span>
+        </div>
+      </div>
+    </div>
+    <div class="legend">
+      <div class="legend-item">
+        <span class="legend-dot green"></span>
+        <span>Estável</span>
+        <span class="legend-count">{{ stats.stablePatients }}</span>
+      </div>
+      <div class="legend-item">
+        <span class="legend-dot amber"></span>
+        <span>Moderado</span>
+        <span class="legend-count">{{ stats.moderatePatients }}</span>
+      </div>
+      <div class="legend-item">
+        <span class="legend-dot red"></span>
+        <span>Crítico</span>
+        <span class="legend-count">{{ stats.criticalPatients }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Alertas -->
+  <div class="chart-card">
+    <div class="card-title-row">
+      <span class="card-accent red"></span>
+      <h3>Alertas Ativos</h3>
+    </div>
+
+    @if (stats.pendingReports === 0 && stats.needsMoreExams === 0 && stats.criticalPatients === 0) {
+      <div class="no-alerts">
+        <span class="no-alerts-icon">✓</span>
+        <p>Sem alertas ativos</p>
+      </div>
+    }
+    @if (stats.criticalPatients > 0) {
+      <div class="alert-row red">
+        <span class="alert-dot"></span>
+        <div>
+          <p class="alert-title">{{ stats.criticalPatients }} paciente(s) crítico(s)</p>
+          <p class="alert-desc">Atenção prioritária necessária</p>
+        </div>
+      </div>
+    }
+    @if (stats.pendingReports > 0) {
+      <div class="alert-row amber">
+        <span class="alert-dot"></span>
+        <div>
+          <p class="alert-title">{{ stats.pendingReports }} relatório(s) pendente(s)</p>
+          <p class="alert-desc">Aguardam validação médica</p>
+        </div>
+      </div>
+    }
+    @if (stats.needsMoreExams > 0) {
+      <div class="alert-row blue">
+        <span class="alert-dot"></span>
+        <div>
+          <p class="alert-title">{{ stats.needsMoreExams }} exame(s) adicional(is) pedido(s)</p>
+          <p class="alert-desc">Criar novos relatórios clínicos</p>
+        </div>
+      </div>
+    }
+  </div>
+
+</section>
+
+<!-- ÚLTIMOS RELATÓRIOS -->
+@if (recentReports.length > 0) {
+  <div class="table-card">
+    <div class="card-title-row">
+      <span class="card-accent pink"></span>
+      <h3>Últimos Relatórios Inseridos</h3>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Tipo</th>
+          <th>Estado Clínico</th>
+          <th>Validação</th>
+          <th>Data</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (r of recentReports; track r._id) {
+          <tr>
+            <td>
+              <span class="report-type-chip" [class]="r.reportType === 'donor' ? 'donor' : 'recipient'">
+                {{ r.reportType === 'donor' ? '💚 Dador' : '⏳ Recetor' }}
+              </span>
+            </td>
+            <td><span class="badge" [class]="'cl-' + r.clinicalStatus">{{ clinicalLabel(r.clinicalStatus) }}</span></td>
+            <td><span class="badge" [class]="'vs-' + r.validationStatus">{{ statusLabel(r.validationStatus) }}</span></td>
+            <td class="muted">{{ r.createdAt | slice:0:10 }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
+
+<!-- BLOCO DE NOTAS -->
+<div class="notes-card">
+  <div class="card-title-row">
+    <span class="card-accent pink"></span>
+    <h3>Notas do Técnico</h3>
+    <span class="notes-hint">Guardado localmente no browser</span>
+  </div>
+  <textarea
+    class="notes-textarea"
+    [(ngModel)]="notes"
+    placeholder="Escreve aqui os teus apontamentos, lembretes ou notas clínicas..."
+    rows="6"
+  ></textarea>
+  <div class="notes-footer">
+    @if (notesSaved) {
+      <span class="saved-msg">✓ Guardado</span>
+    }
+    <button class="btn-save-notes" type="button" (click)="saveNotes()">Guardar notas</button>
+  </div>
+</div>

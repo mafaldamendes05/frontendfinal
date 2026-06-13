@@ -1,0 +1,111 @@
+<div class="page">
+
+  <div class="page-header">
+    <div>
+      <h2 class="page-title">Dadores</h2>
+      <p class="page-subtitle">Gestão de dadores de órgãos registados no sistema</p>
+    </div>
+    @if (!loading && !selected) {
+      <span class="count-pill">{{ filtered.length }} dador(es)</span>
+    }
+  </div>
+
+  @if (loading) {
+    <div class="loading-wrap"><div class="spinner"></div><span>A carregar dadores...</span></div>
+  }
+
+  @if (!loading && !selected) {
+    <div class="filters-bar">
+      <input class="search-input" [(ngModel)]="search" (ngModelChange)="applyFilters()" placeholder="Pesquisar por nome ou órgão...">
+      <select [(ngModel)]="filterStatus" (ngModelChange)="applyFilters()">
+        <option value="">Todos os estados</option>
+        <option value="active">Ativo</option>
+        <option value="matched">Emparelhado</option>
+        <option value="donated">Doado</option>
+        <option value="inactive">Inativo</option>
+      </select>
+    </div>
+
+    <div class="card">
+      @if (filtered.length === 0) {
+        <div class="empty-state">
+          <div class="empty-icon">🫀</div>
+          <p class="empty-title">Sem dadores registados</p>
+          <p class="empty-sub">Os dadores aparecem aqui após avaliação clínica positiva.</p>
+        </div>
+      } @else {
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Paciente</th>
+              <th>Grupo Sanguíneo</th>
+              <th>Órgão</th>
+              <th>Estado</th>
+              <th>Como Dador</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (d of filtered; track d._id) {
+              <tr class="row-clickable" (click)="select(d)">
+                <td class="td-bold">{{ patientName(d) }}</td>
+                <td><span class="blood-badge">{{ bloodGroup(d) }}</span></td>
+                <td>{{ organName(d) }}</td>
+                <td><span class="badge" [class]="statusClass(d.status)">{{ statusLabel(d.status) }}</span></td>
+                <td class="td-muted">{{ donorSince(d) }}</td>
+                <td><button class="btn-view" (click)="select(d); $event.stopPropagation()">Detalhes</button></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </div>
+  }
+
+  @if (!loading && selected) {
+    <div class="detail-wrap">
+      <div class="detail-top">
+        <button class="btn-back" (click)="close()">← Voltar à lista</button>
+      </div>
+
+      <div class="detail-grid">
+        <div class="detail-card">
+          <h4 class="detail-card-title">Informação do Dador</h4>
+          <div class="detail-rows">
+            <div class="dr"><span class="dr-label">Paciente</span><span class="dr-value">{{ patientName(selected) }}</span></div>
+            <div class="dr"><span class="dr-label">Grupo Sanguíneo</span><span class="dr-value">{{ bloodGroup(selected) }}</span></div>
+            <div class="dr"><span class="dr-label">Órgão</span><span class="dr-value">{{ organName(selected) }}</span></div>
+            <div class="dr"><span class="dr-label">Estado</span>
+              <span class="badge" [class]="statusClass(selected.status)">{{ statusLabel(selected.status) }}</span>
+            </div>
+            <div class="dr"><span class="dr-label">Tempo como Dador</span><span class="dr-value">{{ donorSince(selected) }}</span></div>
+            <div class="dr"><span class="dr-label">Registo</span><span class="dr-value">{{ entryDate(selected) }}</span></div>
+          </div>
+        </div>
+
+        @if (selected.observations) {
+          <div class="detail-card">
+            <h4 class="detail-card-title">Observações</h4>
+            <p class="notes-text">{{ selected.observations }}</p>
+          </div>
+        }
+
+        <div class="detail-card notif-panel">
+          <h4 class="detail-card-title">Enviar Notificação ao Paciente</h4>
+          @if (notifSent) {
+            <div class="notif-success">✓ Notificação enviada com sucesso.</div>
+          } @else {
+            <div class="notif-form">
+              <input class="notif-input" [(ngModel)]="notifTitle" placeholder="Título (ex: Atualização do seu processo)" />
+              <textarea class="notif-textarea" [(ngModel)]="notifMessage" rows="3" placeholder="Mensagem para o paciente..."></textarea>
+              @if (notifError) { <div class="notif-error">{{ notifError }}</div> }
+              <button class="btn-send-notif" (click)="sendNotification()" [disabled]="notifSending || !notifTitle.trim() || !notifMessage.trim()">
+                {{ notifSending ? 'A enviar...' : '🔔 Enviar Notificação' }}
+              </button>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  }
+</div>

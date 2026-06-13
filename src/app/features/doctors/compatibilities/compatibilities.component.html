@@ -1,0 +1,233 @@
+<div class="page">
+
+  <div class="page-header">
+    <div>
+      <h2 class="page-title">Compatibilidades</h2>
+      <p class="page-subtitle">Análise de compatibilidade entre dadores e recetores</p>
+    </div>
+  </div>
+
+  @if (loading) {
+    <div class="loading-wrap"><div class="spinner"></div><span>A carregar dados...</span></div>
+  }
+
+  @if (!loading) {
+    <div class="panels-row">
+
+      <!-- ══════════════════════════════════════ -->
+      <!-- LEFT — COMPATIBILIDADE INTELIGENTE     -->
+      <!-- ══════════════════════════════════════ -->
+      <div class="panel panel-smart">
+        <div class="panel-top smart-top">
+          <div class="panel-top-icon">✦</div>
+          <div>
+            <h3 class="panel-top-title">Compatibilidade Inteligente</h3>
+            <p class="panel-top-sub">Top 3 dadores mais compatíveis para um recetor</p>
+          </div>
+        </div>
+
+        <div class="panel-body">
+          @if (!smartDone) {
+            <div class="form-block">
+              <label class="field-label">Recetor</label>
+              <div class="select-wrap">
+                <select [(ngModel)]="smartReceiverId" (ngModelChange)="resetSmart()" class="sel">
+                  <option value="">Selecionar recetor...</option>
+                  @for (r of receivers; track r._id) {
+                    <option [value]="r._id">{{ patientName(r) }} · {{ organName(r) }}</option>
+                  }
+                </select>
+              </div>
+
+              @if (!receivers.length) {
+                <p class="hint-text">Sem recetores em espera disponíveis.</p>
+              }
+
+              <button class="btn-primary smart-btn"
+                      [disabled]="!smartReceiverId || smartLoading"
+                      (click)="runSmartSearch()">
+                @if (smartLoading) {
+                  <span class="btn-spinner"></span><span>A calcular...</span>
+                } @else {
+                  <span>✦</span><span>Encontrar Top 3 Dadores</span>
+                }
+              </button>
+            </div>
+          }
+
+          @if (smartDone) {
+            <div class="results-wrap">
+              <div class="results-topbar">
+                <span class="results-for">Melhores dadores para <strong>{{ patientName(receivers.find(r => r._id === smartReceiverId)) }}</strong></span>
+                <button class="btn-link" (click)="resetSmart()">← Nova pesquisa</button>
+              </div>
+
+              @if (smartError) {
+                <div class="alert-warn"><span>⚠</span>{{ smartError }}</div>
+              }
+
+              @if (txSuccess) {
+                <div class="tx-success-block">
+                  <div class="tx-success-icon">✓</div>
+                  <div class="tx-success-body">
+                    <strong>Transplante criado com sucesso!</strong>
+                    <span>Aceda à aba Transplantes para agendar a cirurgia e notificar os pacientes.</span>
+                  </div>
+                  <button class="btn-go-tx" (click)="goToTransplants()">Ver Transplantes →</button>
+                </div>
+              }
+
+              @if (txError) {
+                <div class="alert-err">{{ txError }}</div>
+              }
+
+              @if (!txSuccess) {
+                @for (res of smartResults; track res._rank) {
+                  <div class="rank-card" [class]="'rank-' + res._rank">
+                    <div class="rank-left">
+                      <div class="rank-num" [class]="rankClass(res._rank)">{{ rankLabel(res._rank) }}</div>
+                      <div class="rank-info">
+                        <span class="rank-name">{{ patientName(res._donorObj) }}</span>
+                        <span class="rank-organ">{{ organName(res._donorObj) }}</span>
+                      </div>
+                    </div>
+                    <div class="rank-right">
+                      <span class="score-big" [class]="scoreBarClass(res.score)">{{ res.score }}%</span>
+                      <span class="cls-tag" [class]="classificationClass(res.classification)">{{ classificationLabel(res.classification) }}</span>
+                    </div>
+                    <div class="rank-bar-row">
+                      <div class="mini-bar"><div class="mini-fill" [class]="scoreBarClass(res.score)" [style.width.%]="res.score"></div></div>
+                    </div>
+                    <ul class="criteria-list">
+                      @for (d of res.matchDetails; track d) {
+                        <li [class]="isPositiveDetail(d) ? 'crit-ok' : 'crit-fail'">
+                          <span class="crit-dot"></span>{{ translateDetail(d) }}
+                        </li>
+                      }
+                    </ul>
+                    <button class="btn-create-tx-sm"
+                            [disabled]="txCreating"
+                            (click)="createTransplant(res._donorObj._id, smartReceiverId)">
+                      @if (txCreating) { <span class="btn-spinner"></span> A criar... } @else { ❤️ Criar Transplante }
+                    </button>
+                  </div>
+                }
+              }
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════════ -->
+      <!-- RIGHT — COMPATIBILIDADE MANUAL         -->
+      <!-- ══════════════════════════════════════ -->
+      <div class="panel panel-manual">
+        <div class="panel-top manual-top">
+          <div class="panel-top-icon">⇄</div>
+          <div>
+            <h3 class="panel-top-title">Compatibilidade Manual</h3>
+            <p class="panel-top-sub">Compara um par específico dador ↔ recetor</p>
+          </div>
+        </div>
+
+        <div class="panel-body">
+          <div class="form-block">
+            <label class="field-label">Recetor</label>
+            <div class="select-wrap">
+              <select [(ngModel)]="manualReceiverId" (ngModelChange)="resetManual()" class="sel">
+                <option value="">Selecionar recetor...</option>
+                @for (r of receivers; track r._id) {
+                  <option [value]="r._id">{{ patientName(r) }} · {{ organName(r) }}</option>
+                }
+              </select>
+            </div>
+
+            <label class="field-label mt">Dador</label>
+            <div class="select-wrap">
+              <select [(ngModel)]="manualDonorId" (ngModelChange)="resetManual()" class="sel">
+                <option value="">Selecionar dador...</option>
+                @for (d of donors; track d._id) {
+                  <option [value]="d._id">{{ patientName(d) }} · {{ organName(d) }}</option>
+                }
+              </select>
+            </div>
+
+            @if (manualError) {
+              <div class="alert-err">{{ manualError }}</div>
+            }
+
+            <button class="btn-primary manual-btn"
+                    [disabled]="!manualReceiverId || !manualDonorId || manualLoading"
+                    (click)="runManualCalc()">
+              @if (manualLoading) {
+                <span class="btn-spinner"></span><span>A calcular...</span>
+              } @else {
+                <span>⇄</span><span>Calcular Compatibilidade</span>
+              }
+            </button>
+          </div>
+
+          @if (manualResult) {
+            <div class="manual-result-block">
+              <div class="result-score-row">
+                <div class="score-circle" [class]="scoreBarClass(manualResult.score)">
+                  <span class="score-val">{{ manualResult.score }}</span>
+                  <span class="score-pct">%</span>
+                </div>
+                <div class="score-meta">
+                  <span class="cls-tag large-cls" [class]="classificationClass(manualResult.classification)">{{ classificationLabel(manualResult.classification) }}</span>
+                  <div class="pair-names">
+                    <span class="pair-name-item">{{ patientName(donors.find(d => d._id === manualDonorId)) }}</span>
+                    <span class="pair-sep">↔</span>
+                    <span class="pair-name-item">{{ patientName(receivers.find(r => r._id === manualReceiverId)) }}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="result-bar-row">
+                <div class="mini-bar full-bar">
+                  <div class="mini-fill" [class]="scoreBarClass(manualResult.score)" [style.width.%]="manualResult.score"></div>
+                </div>
+              </div>
+
+              <ul class="criteria-list">
+                @for (d of manualResult.matchDetails; track d) {
+                  <li [class]="isPositiveDetail(d) ? 'crit-ok' : 'crit-fail'">
+                    <span class="crit-dot"></span>{{ translateDetail(d) }}
+                  </li>
+                }
+              </ul>
+
+              @if (txSuccess) {
+                <div class="tx-success-block">
+                  <div class="tx-success-icon">✓</div>
+                  <div class="tx-success-body">
+                    <strong>Transplante criado com sucesso!</strong>
+                    <span>Aceda à aba Transplantes para agendar a cirurgia e notificar os pacientes.</span>
+                  </div>
+                  <button class="btn-go-tx" (click)="goToTransplants()">Ver Transplantes →</button>
+                </div>
+              }
+
+              @if (!txSuccess) {
+                @if (txError) {
+                  <div class="alert-err">{{ txError }}</div>
+                }
+                <div class="tx-actions">
+                  <button class="btn-create-tx"
+                          [disabled]="txCreating || manualResult.classification === 'incompatible'"
+                          (click)="createTransplant(manualDonorId, manualReceiverId)">
+                    @if (txCreating) { <span class="btn-spinner"></span> A criar... }
+                    @else { ❤️ Criar Transplante }
+                  </button>
+                  <button class="btn-link" (click)="resetManual()">← Novo cálculo</button>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+
+    </div>
+  }
+</div>

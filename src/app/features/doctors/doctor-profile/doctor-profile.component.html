@@ -1,0 +1,110 @@
+<div class="page">
+
+  <div class="page-header">
+    <div>
+      <h2 class="page-title">Perfil</h2>
+      <p class="page-subtitle">Informações da sua conta e estatísticas de atividade</p>
+    </div>
+  </div>
+
+  @if (loading) {
+    <div class="loading-wrap"><div class="spinner"></div><span>A carregar perfil...</span></div>
+  }
+
+  @if (!loading) {
+    <div class="profile-layout">
+
+      <!-- LEFT COLUMN -->
+      <div class="left-col">
+
+        <!-- AVATAR CARD -->
+        <div class="card avatar-card">
+          <div class="avatar-wrap">
+            @if (photo) {
+              <img [src]="photo" class="avatar-img" alt="Foto de perfil">
+            } @else {
+              <div class="avatar-initials">{{ initials }}</div>
+            }
+          </div>
+          <h3 class="profile-name">{{ displayName }}</h3>
+          <p class="profile-role">Médico</p>
+          @if (email) {
+            <p class="profile-email">{{ email }}</p>
+          }
+
+          <div class="avatar-actions">
+            <button class="btn-photo" (click)="triggerPhotoUpload()">Alterar foto</button>
+            @if (photo) {
+              <button class="btn-remove" (click)="removePhoto()">Remover</button>
+            }
+          </div>
+          <input #photoInput type="file" accept="image/*" class="hidden-input" (change)="onPhotoSelected($event)">
+        </div>
+
+        <!-- STATS CARD -->
+        <div class="card stats-card">
+          <h4 class="card-section-title">Estatísticas</h4>
+          <div class="stat-list">
+            <div class="stat-row">
+              <span class="stat-icon accent-bg">📋</span>
+              <div class="stat-info">
+                <span class="stat-num">{{ stats.validatedReports }}</span>
+                <span class="stat-lbl">Relatórios validados</span>
+              </div>
+            </div>
+            <div class="stat-row">
+              <span class="stat-icon yellow-bg">⏳</span>
+              <div class="stat-info">
+                <span class="stat-num">{{ stats.pendingReports }}</span>
+                <span class="stat-lbl">Pendentes no sistema</span>
+              </div>
+            </div>
+            <div class="stat-row">
+              <span class="stat-icon blue-bg">🏥</span>
+              <div class="stat-info">
+                <span class="stat-num">{{ stats.totalTransplants }}</span>
+                <span class="stat-lbl">Transplantes registados</span>
+              </div>
+            </div>
+            <div class="stat-row">
+              <span class="stat-icon green-bg">🔬</span>
+              <div class="stat-info">
+                <span class="stat-num">{{ stats.evaluations }}</span>
+                <span class="stat-lbl">Avaliações clínicas</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN -->
+      <div class="right-col">
+
+        <!-- RECENT ACTIVITY -->
+        <div class="card">
+          <div class="card-header">
+            <h4 class="card-section-title" style="margin:0">Atividade Recente</h4>
+          </div>
+          @if (recentActivity.length === 0) {
+            <div class="empty-activity">
+              <p>Sem atividade recente registada.</p>
+            </div>
+          } @else {
+            <div class="activity-list">
+              @for (a of recentActivity; track $index) {
+                <div class="activity-item">
+                  <div class="activity-icon-wrap">{{ a.icon }}</div>
+                  <div class="activity-body">
+                    <p class="activity-label">{{ a.label }}</p>
+                    <span class="activity-time">{{ timeAgo(a.date) }}</span>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+
+      </div>
+    </div>
+  }
+</div>
